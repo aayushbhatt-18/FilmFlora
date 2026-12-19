@@ -8,7 +8,7 @@ A free, open-source video editor for your desktop. Built with Electron, React an
 
 FilmFlora is a multi-track editor for short films, social clips and tutorials. You import footage, arrange it on a timeline, add titles, effects and sound, and export a file. Everything, including the AI tools, runs on your own computer. Nothing about you or your projects is sent anywhere. The app only goes online to look for a new version, which you can turn off, and to download a model or an update you ask for.
 
-> **Status: 0.2.0, early.** Developed and tested on Windows 11 only. The macOS and Linux builds are configured but have never been run. See [Development status](#development-status).
+> **Status: 0.2.1, early.** Developed and tested on Windows 11 only. The macOS and Linux builds are configured but have never been run. See [Development status](#development-status).
 
 ## Key features
 
