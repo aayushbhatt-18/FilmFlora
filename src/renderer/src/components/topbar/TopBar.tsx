@@ -27,15 +27,16 @@ function AspectIcon({ w, h }: { w: number; h: number }) {
 }
 
 function AspectSelector() {
-  const sequence = useEditor((s) => s.sequence)
+  const resolution = useEditor((s) => s.sequence.resolution)
+  const aspect = useEditor((s) => s.sequence.aspect)
   const setAspect = useEditor((s) => s.setAspect)
   const [customOpen, setCustomOpen] = useState(false)
-  const [w, setW] = useState(String(sequence.resolution.width))
-  const [h, setH] = useState(String(sequence.resolution.height))
+  const [w, setW] = useState(String(resolution.width))
+  const [h, setH] = useState(String(resolution.height))
   useEffect(() => {
-    setW(String(sequence.resolution.width))
-    setH(String(sequence.resolution.height))
-  }, [sequence.resolution])
+    setW(String(resolution.width))
+    setH(String(resolution.height))
+  }, [resolution])
 
   const applyCustom = () => {
     const width = Math.round(Number(w))
@@ -52,8 +53,8 @@ function AspectSelector() {
       <DropdownMenu.Root modal={false}>
         <Popover.Anchor asChild>
           <DropdownMenu.Trigger className="no-drag flex h-7 items-center gap-1.5 rounded px-2 text-[12px] text-fg-muted outline-none hover:bg-hover hover:text-fg data-[state=open]:bg-hover">
-            <AspectIcon w={sequence.resolution.width} h={sequence.resolution.height} />
-            <span className="tabular-nums">{sequence.aspect === 'custom' ? `${sequence.resolution.width}×${sequence.resolution.height}` : sequence.aspect}</span>
+            <AspectIcon w={resolution.width} h={resolution.height} />
+            <span className="tabular-nums">{aspect === 'custom' ? `${resolution.width}×${resolution.height}` : aspect}</span>
             <ChevronDown size={13} />
           </DropdownMenu.Trigger>
         </Popover.Anchor>
@@ -66,14 +67,14 @@ function AspectSelector() {
                 </span>
                 <span className="w-10 tabular-nums">{a.label}</span>
                 <span className="text-fg-dim">{a.hint}</span>
-                {sequence.aspect === a.id && <Check size={13} className="ml-auto text-accent" />}
+                {aspect === a.id && <Check size={13} className="ml-auto text-accent" />}
               </DropdownMenu.Item>
             ))}
             <DropdownMenu.Separator className={menuSeparatorClass} />
             <DropdownMenu.Item className={menuItemClass} onSelect={() => setCustomOpen(true)}>
               <span className="w-5" />
               Custom size…
-              {sequence.aspect === 'custom' && <Check size={13} className="ml-auto text-accent" />}
+              {aspect === 'custom' && <Check size={13} className="ml-auto text-accent" />}
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
@@ -124,7 +125,7 @@ function ProjectTitle() {
   useEffect(() => setDraft(projectName), [projectName])
 
   return (
-    <div className="pointer-events-none absolute left-1/2 top-0 flex h-full -translate-x-1/2 items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <input
         value={draft}
         aria-label="Project name"
@@ -138,9 +139,9 @@ function ProjectTitle() {
             ;(e.target as HTMLInputElement).blur()
           }
         }}
-        className={cn('no-drag pointer-events-auto max-w-[320px] rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center text-[13px] font-medium text-fg outline-none hover:border-line focus:border-accent focus:bg-panel-2', tight && 'max-[1439px]:max-w-[140px]')}
+        className={cn('no-drag min-w-0 max-w-[320px] rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center text-[13px] font-medium text-fg outline-none hover:border-line focus:border-accent focus:bg-panel-2', tight && 'max-[1439px]:max-w-[140px]')}
       />
-      <span className="flex items-center gap-1 text-[11px] text-fg-dim" title={[tight && state, hint].filter(Boolean).join('\n') || undefined} role="status">
+      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-fg-dim" title={[tight && state, hint].filter(Boolean).join('\n') || undefined} role="status">
         <span className={cn('h-1.5 w-1.5 rounded-full', dirty ? 'bg-warn' : path ? 'bg-accent' : 'bg-fg-dim')} />
         <span className={tight ? 'max-[1439px]:sr-only' : undefined}>{state}</span>
       </span>
@@ -171,17 +172,19 @@ export function TopBar() {
 
   return (
     <header
-      className="drag-region relative flex h-10 shrink-0 items-center gap-2 border-b border-line bg-app"
-      // Leave room for macOS traffic lights (left) or the Windows/Linux caption buttons (right).
-      style={{ paddingLeft: mac ? 80 : 10, paddingRight: mac ? 10 : 146 }}
+      // The name is in the middle of the window while there is room, and gets out of the way of the menus and buttons when there isn't.
+      className="drag-region relative grid h-10 shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-3 border-b border-line bg-app"
     >
-      <div className="flex items-center gap-2 pr-1">
-        <Logo size={20} />
-        <span className="text-[13px] font-semibold tracking-tight">FilmFlora</span>
+      {/* Leave room for macOS traffic lights (left) or the Windows/Linux caption buttons (right). */}
+      <div className="flex items-center gap-2" style={{ paddingLeft: mac ? 80 : 10 }}>
+        <div className="flex items-center gap-2 pr-1">
+          <Logo size={20} />
+          <span className="text-[13px] font-semibold tracking-tight">FilmFlora</span>
+        </div>
+        <AppMenu />
       </div>
-      <AppMenu />
       <ProjectTitle />
-      <div className="ml-auto flex items-center gap-1">
+      <div className="flex items-center justify-end gap-1" style={{ paddingRight: mac ? 10 : 146 }}>
         <UpdateButton />
         <AspectSelector />
         <div className="mx-1 h-5 w-px bg-line" />

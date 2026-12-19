@@ -175,7 +175,7 @@ export type RecordingKind = 'voice' | 'screen' | 'webcam'
 export interface ScreenSource {
   id: string
   name: string
-  /** PNG data URL. */
+  /** PNG data URL; empty when the system has no picture of it. */
   thumb: string
   screen: boolean
 }

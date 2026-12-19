@@ -88,7 +88,16 @@ describe('updates', () => {
     await updater({ check: { status: 'current' } })
     await tell({ status: 'current' })
     expect(await button().count()).toBe(0)
-    await page.locator('nav').getByRole('button', { name: 'Help', exact: true }).click()
+    // The smallest window, where the long name of the test before must not cover the menus.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1100, 700))
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBeLessThanOrEqual(1100)
+    const help = page.locator('nav').getByRole('button', { name: 'Help', exact: true })
+    const menu = (await help.boundingBox())!
+    const name = (await page.getByLabel('Project name').boundingBox())!
+    expect(menu.x + menu.width).toBeLessThan(name.x)
+    expect(name.width).toBeGreaterThan(60)
+    await screenshot(page, 'u3-small-window')
+    await help.click()
     await page.getByRole('menuitem', { name: 'Check for Updates…' }).click()
     await page.getByText('FilmFlora is up to date.').waitFor()
   })

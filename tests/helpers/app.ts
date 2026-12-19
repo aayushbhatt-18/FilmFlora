@@ -12,6 +12,9 @@ export async function launchApp(userData: string, args: string[] = []): Promise<
   // FILMFLORA_TEST_WINDOW=1100x768 tries a small screen.
   const size = process.env.FILMFLORA_TEST_WINDOW?.split('x').map(Number)
   if (size) await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setSize(w, h), size)
+  // FILMFLORA_TEST_SLOW=6 tries a processor six times slower.
+  const rate = Number(process.env.FILMFLORA_TEST_SLOW)
+  if (rate > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate })
   // Closing the window asks about unsaved work; tests that are done just end the app.
   const close = app.close.bind(app)
   app.close = async () => {

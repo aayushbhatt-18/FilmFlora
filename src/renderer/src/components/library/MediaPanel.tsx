@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { ContextMenu, DropdownMenu } from 'radix-ui'
 import { openCompound } from '@renderer/features/compound'
 import { Boxes,
@@ -297,7 +298,8 @@ function NewFolderInput({ onDone }: { onDone: () => void }) {
 export function MediaPanel() {
   const media = useEditor((s) => s.media)
   const mediaFolders = useEditor((s) => s.mediaFolders)
-  const clips = useEditor((s) => s.sequence.clips)
+  // Only the files in use, so dragging a clip doesn't redraw the library.
+  const usedIds = useEditor(useShallow((s) => [...new Set(s.sequence.clips.map((c) => c.mediaId))]))
   const category = useEditor((s) => s.libraryCategory.media)
   const setCategory = useEditor((s) => s.setLibraryCategory)
   const search = useEditor((s) => s.librarySearch.media ?? '')
@@ -315,7 +317,7 @@ export function MediaPanel() {
   const [osDrag, setOsDrag] = useState(false)
   const dragDepth = useRef(0)
 
-  const used = useMemo(() => new Set(clips.map((c) => c.mediaId).filter(Boolean)), [clips])
+  const used = useMemo(() => new Set(usedIds), [usedIds])
   const folders = useMemo(() => [...mediaFolders].sort((a, b) => a.localeCompare(b)), [mediaFolders])
   const categories = [...BASE_CATEGORIES, ...folders.map((f) => FOLDER_PREFIX + f)]
   const activeCategory = categories.includes(category) ? category : 'Project Media'

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A long project name no longer covers the Help menu in a small window, which happened on a Mac.
+- Dragging clips is smoother on slow computers: only what changes is drawn again.
+- Screen recording asks again when the system has no picture of the screen yet, instead of saying it isn't allowed.
+
 ## 0.2.1
 
 - FFprobe is now version 6.1.1, from the same build as FFmpeg.

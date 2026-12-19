@@ -86,7 +86,7 @@ export function RecorderPanel() {
               <div className="mb-1 grid max-h-[210px] grid-cols-2 gap-2 overflow-y-auto px-3">
                 {s.screens.map((x) => (
                   <button key={x.id} onClick={() => configure({ screenId: x.id })} aria-pressed={x.id === s.screenId} className={cn('min-w-0 rounded border p-1 text-left', x.id === s.screenId ? 'border-accent bg-accent/10' : 'border-line hover:border-[#55565e]')}>
-                    <img src={x.thumb} alt="" className="aspect-video w-full rounded-sm bg-black object-contain" />
+                    <img src={x.thumb || undefined} alt="" className="aspect-video w-full rounded-sm bg-black object-contain" />
                     <span className="block truncate pt-1 text-[11px] text-fg-muted">{x.name}</span>
                   </button>
                 ))}

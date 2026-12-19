@@ -120,8 +120,15 @@ let chosen: { id: string; audio: boolean } | null = null
 let sources: DesktopCapturerSource[] = []
 
 export async function screenSources(): Promise<ScreenSource[]> {
-  sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 } })
-  return sources.filter((s) => !s.thumbnail.isEmpty()).map((s) => ({ id: s.id, name: s.name, thumb: s.thumbnail.toDataURL(), screen: s.id.startsWith('screen:') }))
+  const isScreen = (s: DesktopCapturerSource) => s.id.startsWith('screen:')
+  for (let tries = 1; ; tries++) {
+    sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 } })
+    // The first answer can come before the system has drawn a picture of the screen.
+    if (tries === 5 || sources.some((s) => isScreen(s) && !s.thumbnail.isEmpty())) break
+    await new Promise((r) => setTimeout(r, 300))
+  }
+  // Windows without a picture are minimized. A screen can be recorded without one, except on a Mac, where that means it isn't allowed.
+  return sources.filter((s) => !s.thumbnail.isEmpty() || (isScreen(s) && process.platform !== 'darwin')).map((s) => ({ id: s.id, name: s.name, thumb: s.thumbnail.isEmpty() ? '' : s.thumbnail.toDataURL(), screen: isScreen(s) }))
 }
 
 /** Picks what the next getDisplayMedia() call in the app records. */

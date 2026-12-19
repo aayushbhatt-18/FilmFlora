@@ -104,6 +104,7 @@ Nothing has to be configured, and there is no `.env` file. These variables are o
 | `FILMFLORA_AI_CPU` | Run AI models on the processor only |
 | `FILMFLORA_TEST_MODELS` | Folder with the model files listed in `src/shared/ai.ts`; without it the tests of the AI models are skipped |
 | `FILMFLORA_TEST_ARGS`, `FILMFLORA_TEST_WINDOW` | Extra switches and a window size for the app tests, e.g. `--disable-gpu` and `1100x728` |
+| `FILMFLORA_TEST_SLOW` | Runs the app tests as if the processor were this many times slower, e.g. `6` |
 | `FILMFLORA_EXE` | The app that `npm run test:packaged` tests |
 | `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | Certificate for signing on Windows |
 | `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | Signing and notarizing on macOS |

@@ -262,7 +262,9 @@ describe('recording', () => {
     await page.getByRole('menuitem', { name: item }).click()
     const panel = page.getByRole('dialog', { name: item })
     const rec = panel.getByRole('button', { name: 'Record', exact: true })
-    await until(async () => await rec.isEnabled(), 15_000)
+    await until(async () => await rec.isEnabled(), 15_000).catch(async () => {
+      throw new Error(`Record stays disabled; the panel says: ${await panel.innerText()}`)
+    })
     if (name !== 'screen') await screenshot(page, `p8-${name}`) // the screen picker shows whatever is open on this computer
     await rec.click()
     await panel.getByTestId('record-time').waitFor({ timeout: 10_000 })

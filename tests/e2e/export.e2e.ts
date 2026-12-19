@@ -18,7 +18,18 @@ const W = 320
 const H = 180
 
 const settle = (ms = 500) => new Promise((r) => setTimeout(r, ms))
-const sample = (w = W, h = H) => page.evaluate(([a, b]) => window.__filmfloraPreview!.sample(a, b)!, [w, h])
+/** As one string: eight million separate numbers take the slowest test computers half a minute per picture. */
+const sample = async (w = W, h = H) => {
+  const url = await page.evaluate(async ([a, b]) => {
+    const px = new Blob([new Uint8Array(window.__filmfloraPreview!.sample(a, b)!)])
+    return new Promise<string>((done) => {
+      const r = new FileReader()
+      r.onload = () => done(r.result as string)
+      r.readAsDataURL(px)
+    })
+  }, [w, h])
+  return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
+}
 const place = (path: string, time: number) =>
   page.evaluate(([p, t]) => window.__filmfloraPreview!.store.getState().importMedia([p as string], { place: { time: t as number }, quiet: true }).then((a) => a[0].id), [path, time] as const)
 const filmstrip = (id: string) => until(() => page.evaluate((i) => !!window.__filmfloraPreview!.store.getState().media.find((m) => m.id === i)?.filmstrip, id))
@@ -60,7 +71,7 @@ async function exportAs(name: string, p: Partial<ExportSettings>): Promise<strin
   return join(out, (await readdir(out)).find((f) => f.startsWith(name))!)
 }
 /** Average difference per channel between two RGBA pictures. */
-const difference = (file: Uint8Array, rgba: number[]) => {
+const difference = (file: Uint8Array, rgba: Uint8Array) => {
   let sum = 0
   for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) sum += Math.abs(file[i * 4 + c] - rgba[i * 4 + c])
   return sum / (W * H * 3)
@@ -119,6 +130,7 @@ describe('export', () => {
       await settle(400)
       const a = await decodeFrame(file, n, 1920, 1080)
       const b = await sample(1920, 1080)
+      expect(b.length).toBe(a.length)
       let sum = 0
       let off = 0
       for (let i = 0; i < a.length; i++) {

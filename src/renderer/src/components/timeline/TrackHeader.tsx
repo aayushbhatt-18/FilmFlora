@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { ContextMenu } from 'radix-ui'
 import { AudioLines, ChevronsUpDown, Eye, EyeOff, Lock, LockOpen, Trash, Video, Volume2, VolumeX } from 'lucide-react'
 import type { Track } from '@shared/project'
@@ -6,7 +6,8 @@ import { useEditor } from '@renderer/store/editorStore'
 import { IconButton, menuContentClass, menuItemClass, menuSeparatorClass } from '@renderer/components/ui/primitives'
 import { cn } from '@renderer/lib/cn'
 
-export function TrackHeader({ track, height }: { track: Track; height: number }) {
+/** Memoized: dragging a clip redraws the timeline for every mouse move, the headers stay the same. */
+export const TrackHeader = memo(function TrackHeader({ track, height }: { track: Track; height: number }) {
   const a = useEditor.getState()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(track.name)
@@ -90,4 +91,4 @@ export function TrackHeader({ track, height }: { track: Track; height: number })
       </ContextMenu.Portal>
     </ContextMenu.Root>
   )
-}
+})

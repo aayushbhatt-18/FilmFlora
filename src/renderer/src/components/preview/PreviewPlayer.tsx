@@ -43,7 +43,7 @@ const QUALITY_LABEL: Record<PreviewQuality, string> = { full: 'Full', half: '1/2
 const ZOOM_LABEL: Record<PreviewZoom, string> = { fit: 'Fit', '50': '50%', '100': '100%', '200': '200%' }
 
 /** Fits the sequence frame into the stage (or applies a fixed zoom). */
-function useFrameSize(stage: HTMLDivElement | null, seq: Sequence, zoom: PreviewZoom) {
+function useFrameSize(stage: HTMLDivElement | null, resolution: Sequence['resolution'], zoom: PreviewZoom) {
   const [box, setBox] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
     if (!stage) return
@@ -51,7 +51,7 @@ function useFrameSize(stage: HTMLDivElement | null, seq: Sequence, zoom: Preview
     ro.observe(stage)
     return () => ro.disconnect()
   }, [stage])
-  const { width: W, height: H } = seq.resolution
+  const { width: W, height: H } = resolution
   if (zoom !== 'fit') {
     const z = Number(zoom) / 100 / window.devicePixelRatio
     return { w: Math.round(W * z), h: Math.round(H * z) }
@@ -537,7 +537,10 @@ function VolumeControl() {
 export function PreviewPlayer() {
   const [stage, setStage] = useState<HTMLDivElement | null>(null)
   const shellRef = useRef<HTMLDivElement>(null)
-  const sequence = useEditor((s) => s.sequence)
+  // Not the whole sequence: it changes with every step of a drag on the timeline.
+  const resolution = useEditor((s) => s.sequence.resolution)
+  const fps = useEditor((s) => s.sequence.fps)
+  const empty = useEditor((s) => sequenceDuration(s.sequence) === 0)
   const playing = useEditor((s) => s.playing)
   const playRate = useEditor((s) => s.playRate)
   const loop = useEditor((s) => s.loop)
@@ -548,7 +551,7 @@ export function PreviewPlayer() {
   const projectName = useEditor((s) => s.projectName)
   const tool = useEditor((s) => s.playerTool)
   const a = useEditor.getState()
-  const frame = useFrameSize(stage, sequence, zoom)
+  const frame = useFrameSize(stage, resolution, zoom)
   const [fullscreen, setFullscreen] = useState(false)
 
   useEffect(() => {
@@ -577,14 +580,12 @@ export function PreviewPlayer() {
     }
   }, [])
 
-  const empty = sequenceDuration(sequence) === 0
-
   return (
     <div ref={shellRef} className="flex h-full min-w-0 flex-col bg-panel">
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
         <span className="text-[12px] font-medium text-fg">Player</span>
         <span className="text-[11px] text-fg-dim">
-          {sequence.resolution.width}×{sequence.resolution.height} · {sequence.fps} fps
+          {resolution.width}×{resolution.height} · {fps} fps
         </span>
         {playing && playRate !== 1 && <span className="rounded bg-accent/15 px-1.5 text-[10px] font-semibold text-accent">{playRate > 0 ? `${playRate}×` : `◀ ${-playRate}×`}</span>}
         <div id={TOOL_SLOT} className="ml-auto flex min-w-0 justify-end" />

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ContextMenu, DropdownMenu } from 'radix-ui'
 import { AudioLines, Plus, Video } from 'lucide-react'
 import type { Track } from '@shared/project'
@@ -175,7 +175,7 @@ function TrackLane({ track, width, height, view }: { track: Track; width: number
   )
 }
 
-function AddTrackMenu() {
+const AddTrackMenu = memo(function AddTrackMenu() {
   const addTrack = useEditor((s) => s.addTrack)
   return (
     <DropdownMenu.Root modal={false}>
@@ -196,7 +196,7 @@ function AddTrackMenu() {
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
-}
+})
 
 export function Timeline() {
   const scrollRef = useRef<HTMLDivElement>(null)

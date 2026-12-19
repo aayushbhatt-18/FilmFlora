@@ -14,7 +14,11 @@ let dir: string
 const errors: string[] = []
 const PX = 40
 
-const settle = (ms = 200) => new Promise((r) => setTimeout(r, ms))
+/** A pause, and then until the page has drawn twice: a slow computer may still be busy after the pause. */
+const settle = async (ms = 200) => {
+  await new Promise((r) => setTimeout(r, ms))
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0)))))
+}
 const state = <T>(fn: string): Promise<T> => page.evaluate((f) => (new Function('s', `return ${f}`) as (s: unknown) => unknown)(window.__filmfloraPreview!.store.getState()), fn) as Promise<T>
 const clip = (name: string, kind = 'video') => page.locator(`[data-clip-id][data-kind="${kind}"][aria-label^="${name}"]`)
 const start = async (name: string, kind = 'video') => Number(await clip(name, kind).getAttribute('data-start'))
@@ -69,10 +73,11 @@ beforeAll(async () => {
   // 97 frames at 24 fps is not a whole number of frames, like most real footage.
   const files = [await makeColorVideo(join(dir, 'red.mp4'), '0xC03030', 4.04, 24), await makeColorVideo(join(dir, 'blue.mp4'), '0x3050C0', 4), await makeVideo(join(dir, 'pattern.mp4'), { seconds: 4 })]
   ;({ app, page } = await launchApp(join(dir, 'user')))
-  page.setDefaultTimeout(5000)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  // The editor opening for the first time on a cold computer may take longer than anything after it.
   await page.getByRole('button', { name: 'New Project', exact: true }).click()
+  page.setDefaultTimeout(5000)
   await stubOpenDialog(app, files)
   await page.keyboard.press('Control+i')
   await until(async () => (await page.locator('[title^="pattern.mp4"]').count()) > 0)
@@ -280,19 +285,35 @@ describe('selecting several clips', () => {
   it('a rectangle can start below the tracks, selects live, adds with Ctrl, and Escape undoes it', async () => {
     await key('Escape')
     const scroll = (await page.locator('[data-timeline-scroll]').boundingBox())!
+    // Near the edges the timeline scrolls along, further on a slow computer: start at the top, and aim again at where the clip is now.
+    const top = () => page.evaluate(() => document.querySelector('[data-timeline-scroll]')!.scrollTo(0, 0))
+    const aim = async (name: string, fx: number) => {
+      const p = await at(clip(name), fx)
+      await page.mouse.move(p.x, p.y)
+      await settle(60)
+    }
+    await top()
     const low = { x: (await at(clip('blue.mp4'), 0.5)).x, y: scroll.y + scroll.height - 16 }
+    expect(await page.evaluate((p) => !document.elementFromPoint(p.x, p.y)?.closest('[data-clip-id]'), low)).toBe(true)
     await drag(low, await at(clip('red.mp4'), 0.4), async () => {
+      await aim('red.mp4', 0.4)
       expect(await selected()).toEqual(['blue.mp4', 'red.mp4'])
       expect(await page.locator('[data-marquee]').count()).toBe(1)
       await screenshot(page, 'w3-marquee')
     })
     expect(await page.locator('[data-marquee]').count()).toBe(0)
     expect(await selected()).toEqual(['blue.mp4', 'red.mp4'])
+    await top()
     await page.keyboard.down('ControlOrMeta')
-    await drag({ x: (await at(clip('pattern.mp4'), 0.6)).x, y: low.y }, await at(clip('pattern.mp4'), 0.5))
+    await drag({ x: (await at(clip('pattern.mp4'), 0.6)).x, y: low.y }, await at(clip('pattern.mp4'), 0.5), () => aim('pattern.mp4', 0.5))
     await page.keyboard.up('ControlOrMeta')
     expect(await selected()).toEqual(['blue.mp4', 'pattern.mp4', 'red.mp4'])
-    await drag(low, await at(clip('red.mp4'), 0.9), () => page.keyboard.press('Escape'))
+    await top()
+    await drag(low, await at(clip('red.mp4'), 0.9), async () => {
+      await aim('red.mp4', 0.9)
+      expect(await selected()).not.toContain('pattern.mp4')
+      await page.keyboard.press('Escape')
+    })
     expect(await selected()).toEqual(['blue.mp4', 'pattern.mp4', 'red.mp4'])
   })
 
