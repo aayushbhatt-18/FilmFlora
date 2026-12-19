@@ -204,6 +204,11 @@ describe('projects', () => {
     const gone = new Promise<void>((r) => app.process().once('exit', () => r()))
     await closeWindow()
     await choose('Don’t Save').catch(() => undefined)
+    // Mac apps stay open without a window; elsewhere the app ends with it.
+    if (process.platform === 'darwin') {
+      await until(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length === 0))
+      await app.close()
+    }
     await gone
     expect(existsSync(join(user, 'Autosave', 'recovery.ffproj'))).toBe(false)
   })
@@ -249,6 +254,20 @@ describe('projects', () => {
     await page.getByRole('button', { name: 'Open Project' }).click()
     await page.waitForFunction(() => window.__filmfloraPreview?.store.getState().media.filter((m) => m.path).every((m) => m.url))
     expect(await state('s.media.some(m=>m.missing)')).toBe(false)
+  })
+})
+
+describe('work that finishes after another project was opened', () => {
+  it('stays out of that project', async () => {
+    await page.evaluate(() => window.__filmfloraPreview!.store.setState({ dirty: false }))
+    await menu('File', 'Close Project')
+    // The template's music has never been made, so it arrives after the switch.
+    await page.getByTestId('template').filter({ hasText: 'Logo Sting' }).click()
+    await page.waitForFunction(() => window.__filmfloraPreview?.store.getState().projectName === 'Logo Sting')
+    await run(`s.newProject("16:9"); s.importMedia([${JSON.stringify(join(dir, 'moved', 'elsewhere', 'photo.png'))}], {quiet:true}); s.newProject("16:9")`)
+    await until(() => state('s.importing === 0'))
+    await settle(4000)
+    expect(await state('[s.projectName, s.media.length, s.sequence.clips.length, s.dirty]')).toEqual(['Untitled Project', 0, 0, false])
   })
 })
 

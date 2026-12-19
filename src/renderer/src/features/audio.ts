@@ -232,7 +232,7 @@ export async function placeSound(item: LibraryItem, opts?: PlaceOptions): Promis
   try {
     const api = window.filmflora.library
     const path = (await api.findSound(item.name)) ?? (await api.saveSound(item.name, await makeSound(item)))
-    await s.importMedia([path], { folder: 'Sound Library', place: { ...opts, time }, quiet: true })
+    await s.importMedia([path], { folder: 'Sound Library', place: { ...opts, time }, quiet: true, session: s.session })
   } catch (err) {
     s.pushToast(`"${item.name}" could not be added: ${(err as Error).message}`, 'warning')
   }

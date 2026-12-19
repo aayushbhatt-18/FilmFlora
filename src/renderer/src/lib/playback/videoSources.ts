@@ -59,7 +59,7 @@ interface Entry {
  * Decoders are started this much before the audio clock so picture and sound
  * begin together. Calibrated by how far off the first frames turn out to be.
  */
-let startLatency = 0.15
+let startLatency = 0.1
 /** The transport leaves at least this much time between Play and the first sound. */
 export const decoderLead = (): number => startLatency
 
@@ -308,8 +308,9 @@ export function videoFrameFor(req: FrameRequest): VideoFrameSource | undefined {
           if (entry.playCalledAt) {
             // The first frame after play() can be the parked one, with the real stall right after it:
             // go by the worst of the first few. Late → start earlier next time, and vice versa.
+            // Being early counts only in the first two, as the steering soon hides it.
             const err = d / effective
-            if (entry.startSamples === 0 || err < entry.startError) entry.startError = err
+            if (entry.startSamples === 0 || (err < entry.startError && (err < 0 || entry.startSamples < 2))) entry.startError = err
             if (++entry.startSamples === 4) {
               startLatency = Math.min(0.25, Math.max(0.02, startLatency - entry.startError * 0.8))
               entry.playCalledAt = 0

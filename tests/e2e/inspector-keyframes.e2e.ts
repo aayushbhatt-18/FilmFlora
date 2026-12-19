@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { ElectronApplication, Locator, Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { launchApp, screenshot, stubOpenDialog } from '../helpers/app'
+import { graphics, launchApp, NO_CARD, screenshot, stubOpenDialog } from '../helpers/app'
 import { makeTempDir, makeVideo, removeDir } from '../helpers/fixtures'
 
 /**
@@ -309,7 +309,8 @@ describe('Phase 5 inspector, keyframes and handles (Electron)', () => {
     await page.getByRole('button', { name: 'None', exact: true }).first().click()
   })
 
-  it('keyframed volume reaches the audio engine', async () => {
+  it('keyframed volume reaches the audio engine', async ({ skip }) => {
+    skip((await graphics(page)) === 'none', NO_CARD)
     // Select the audio clip and keyframe its volume at −60 dB (silence) for the whole clip.
     await page.locator('[data-kind="audio"]').first().click()
     await openTab('Audio')

@@ -14,6 +14,8 @@ First complete version.
 - Changing a clip's speed keeps later clips and their sound together.
 - A transition can't become longer than half its clip after a split or a speed change.
 - Library tabs that don't fit can be reached with arrows.
+- Music, imports and speech that finish after another project was opened no longer end up in that project.
+- Playback waits for the picture to be ready, so it no longer starts out of step with the sound after a jump.
 
 ### Features
 

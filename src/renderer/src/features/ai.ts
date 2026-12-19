@@ -276,10 +276,10 @@ export async function autoReframe(aspect: AspectRatioId, speed: CameraSpeed): Pr
 
 /** Speaks text and puts the sound on the timeline at the playhead. */
 export async function speakText(text: string, voice: string, rate: number): Promise<boolean> {
-  const at = editor().playhead
+  const { playhead: at, session } = editor()
   const ok = await guarded('The text could not be spoken.', async () => {
     const path = await runTask('Speaking', () => window.filmflora.ai.speak(text, voice, rate))
-    const added = await editor().importMedia([path], { place: { time: at }, quiet: true })
+    const added = await editor().importMedia([path], { place: { time: at }, quiet: true, session })
     if (added.length === 0) throw new Error('The sound could not be added')
     return true
   })

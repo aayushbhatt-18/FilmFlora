@@ -102,7 +102,8 @@ function tick(): void {
   if (arming) {
     // The preview painted at least one frame since Play; start once decoders are ready (or after a timeout).
     if (performance.now() - arming.since > 34 && (videoSettled() || performance.now() - arming.since > PREROLL_TIMEOUT)) begin(arming.from, arming.rate)
-    else return
+    // Keep painting: videoSettled() only looks at decoders the picture is using right now.
+    else return invalidate()
   }
   if (!clock) return
   const s = useEditor.getState()

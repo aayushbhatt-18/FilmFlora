@@ -18,12 +18,13 @@ export async function startTemplate(id: string | undefined): Promise<void> {
   useProject.setState({ path: null, autosavedAt: null })
   editor().fitTimeline()
   const music = LIBRARY_ITEMS.find((i) => i.kind === 'audio' && i.name === template.music)
+  const { session } = editor()
   const track = sequence.tracks.find((t) => t.kind === 'audio')!
   if (!music) return
   await placeSound(music, { trackId: track.id, time: 0 })
   // The music ends with the picture. This belongs to setting up, not to the user's undo history.
   useEditor.setState((s) => {
-    if (!s.sequence.tracks.includes(track)) return {}
+    if (s.session !== session || !s.sequence.tracks.includes(track)) return {}
     const untouched = s.past.length <= 1
     return {
       sequence: { ...s.sequence, clips: s.sequence.clips.map((c) => (c.trackId === track.id && c.start === 0 && c.mediaId ? { ...c, duration: Math.min(c.duration, length), props: { ...c.props, volume: -8, fadeOut: Math.min(1.5, length / 4) } } : c)) },

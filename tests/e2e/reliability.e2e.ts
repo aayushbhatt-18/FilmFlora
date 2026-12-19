@@ -157,6 +157,8 @@ describe('playback', () => {
 
   it('starts and stops twenty times in a row, and clicking the ruler shows that frame', async () => {
     for (let i = 0; i < 20; i++) {
+      // On a slow computer twenty rounds last longer than the timeline, and playback would stop by itself.
+      if (i % 2 === 0) await page.evaluate(() => window.__filmfloraPreview!.store.getState().seek(0))
       await page.keyboard.press('Space')
       await settle(30)
       expect(await state('s.playing')).toBe(i % 2 === 0)

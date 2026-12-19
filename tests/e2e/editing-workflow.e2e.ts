@@ -252,12 +252,13 @@ describe('transitions', () => {
 })
 
 describe('selecting several clips', () => {
+  // Command on a Mac, where Ctrl+click is a right-click.
   it('Ctrl+click adds and takes away', async () => {
     await clip('red.mp4').click({ position: { x: 60, y: 8 } })
-    await clip('blue.mp4').click({ modifiers: ['Control'], position: { x: 60, y: 8 } })
-    await clip('pattern.mp4').click({ modifiers: ['Control'], position: { x: 60, y: 8 } })
+    await clip('blue.mp4').click({ modifiers: ['ControlOrMeta'], position: { x: 60, y: 8 } })
+    await clip('pattern.mp4').click({ modifiers: ['ControlOrMeta'], position: { x: 60, y: 8 } })
     expect(await selected()).toEqual(['blue.mp4', 'pattern.mp4', 'red.mp4'])
-    await clip('pattern.mp4').click({ modifiers: ['Control'], position: { x: 60, y: 8 } })
+    await clip('pattern.mp4').click({ modifiers: ['ControlOrMeta'], position: { x: 60, y: 8 } })
     expect(await selected()).toEqual(['blue.mp4', 'red.mp4'])
   })
 
@@ -272,9 +273,9 @@ describe('selecting several clips', () => {
     })
     expect(await page.locator('[data-marquee]').count()).toBe(0)
     expect(await selected()).toEqual(['blue.mp4', 'red.mp4'])
-    await page.keyboard.down('Control')
+    await page.keyboard.down('ControlOrMeta')
     await drag({ x: (await at(clip('pattern.mp4'), 0.6)).x, y: low.y }, await at(clip('pattern.mp4'), 0.5))
-    await page.keyboard.up('Control')
+    await page.keyboard.up('ControlOrMeta')
     expect(await selected()).toEqual(['blue.mp4', 'pattern.mp4', 'red.mp4'])
     await drag(low, await at(clip('red.mp4'), 0.9), () => page.keyboard.press('Escape'))
     expect(await selected()).toEqual(['blue.mp4', 'pattern.mp4', 'red.mp4'])

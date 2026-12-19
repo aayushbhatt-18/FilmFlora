@@ -150,6 +150,8 @@ export interface EditorState {
   screen: 'welcome' | 'editor'
   projectName: string
   dirty: boolean
+  /** Goes up whenever another project takes over, so late work can tell that its project is gone. */
+  session: number
   sequence: Sequence
   media: MediaAsset[]
   /** Media folders of the project (folders may be empty). */
@@ -285,7 +287,7 @@ export interface EditorState {
   placeMediaAsset(asset: MediaAsset, opts?: PlaceOptions): void
 
   /** Imports media from a picker ('files' / 'folder') or from explicit paths (OS drag-and-drop). */
-  importMedia(source: 'files' | 'folder' | string[], opts?: { folder?: string; place?: PlaceOptions; quiet?: boolean }): Promise<MediaAsset[]>
+  importMedia(source: 'files' | 'folder' | string[], opts?: { folder?: string; place?: PlaceOptions; quiet?: boolean; session?: number }): Promise<MediaAsset[]>
   applyMediaJob(update: MediaJobUpdate): void
   removeMedia(ids: string[]): void
   createProxy(id: string): void
@@ -627,6 +629,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     projectName: 'Untitled Project',
     media: [],
     mediaFolders: [],
+    session: 0,
     importing: 0,
     importFailures: [],
     proxyPolicy: readPref<ProxyPolicy>(PREF_PROXY_POLICY, 'above-1080p', (v) => PROXY_POLICIES.includes(v as ProxyPolicy)),
@@ -661,11 +664,12 @@ export const useEditor = create<EditorState>()((set, get) => {
     // ------------------------------------------------------------ project
     newProject: (aspect, custom) => {
       releaseMedia(get().media)
-      set({ screen: 'editor', projectName: 'Untitled Project', media: [], mediaFolders: [], importedLuts: [], importedStickers: [], ...freshTimelineState(createEmptySequence(aspect, custom)), pxPerSec: 40 })
+      set({ session: get().session + 1, screen: 'editor', projectName: 'Untitled Project', media: [], mediaFolders: [], importedLuts: [], importedStickers: [], ...freshTimelineState(createEmptySequence(aspect, custom)), pxPerSec: 40 })
     },
     loadProject: ({ name, sequence, media, mediaFolders, luts, stickers, dirty }) => {
       releaseMedia(get().media)
       set({
+        session: get().session + 1,
         screen: 'editor',
         projectName: name,
         media,
@@ -680,7 +684,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     goToWelcome: () => {
       closeCompound(0)
       releaseMedia(get().media)
-      set({ screen: 'welcome', media: [], mediaFolders: [], importedLuts: [], importedStickers: [], ...freshTimelineState(createEmptySequence()), dialog: null })
+      set({ session: get().session + 1, screen: 'welcome', media: [], mediaFolders: [], importedLuts: [], importedStickers: [], ...freshTimelineState(createEmptySequence()), dialog: null })
     },
     setProjectName: (name) => {
       const next = name.trim() || 'Untitled Project'
@@ -955,6 +959,9 @@ export const useEditor = create<EditorState>()((set, get) => {
         get().pushToast('Importing media requires the FilmFlora desktop app.', 'warning')
         return []
       }
+      // Files belong to the project they were asked for in, not to one opened in the meantime.
+      const session = opts.session ?? get().session
+      const left = () => get().session !== session
       let folder = opts.folder ?? ''
       let paths: string[]
       try {
@@ -973,7 +980,7 @@ export const useEditor = create<EditorState>()((set, get) => {
         get().pushToast(`Couldn't open the file picker: ${(err as Error).message}`, 'warning')
         return []
       }
-      if (paths.length === 0) return []
+      if (paths.length === 0 || left()) return []
 
       // Files already in the project are reused rather than imported twice.
       const existing = new Map(get().media.filter((m) => m.path).map((m) => [m.path!, m]))
@@ -984,6 +991,10 @@ export const useEditor = create<EditorState>()((set, get) => {
       let added: MediaAsset[] = []
       try {
         const result = fresh.length > 0 ? await api.import(fresh, { proxyPolicy: get().proxyPolicy }) : { imported: [], failed: [] }
+        if (left()) {
+          if (result.imported.length > 0) void api.remove(result.imported.map((m) => m.id))
+          return []
+        }
         const now = Date.now()
         added = result.imported.map((m, i) => assetFromImport(m, folder, now + i))
         set((s) => ({
@@ -1000,6 +1011,7 @@ export const useEditor = create<EditorState>()((set, get) => {
           get().pushToast(reused.length === 1 ? `"${reused[0].name}" is already in this project.` : `These ${reused.length} files are already in this project.`, 'info')
         }
       } catch (err) {
+        if (left()) return []
         get().pushToast(`Import failed: ${(err as Error).message}`, 'warning')
       } finally {
         set((s) => ({ importing: Math.max(0, s.importing - fresh.length) }))
