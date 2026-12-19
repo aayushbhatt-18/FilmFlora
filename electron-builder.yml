@@ -24,11 +24,11 @@ extraFiles:
   - from: LICENSE
     to: LICENSE.txt
   - THIRD-PARTY-NOTICES.md
+  - FFMPEG-SOURCES.md
 asarUnpack:
   # Programs and native libraries can't be started from inside app.asar;
   # src/main/media/binaries.ts points FFmpeg's path at app.asar.unpacked.
   - node_modules/ffmpeg-static/**
-  - node_modules/@ffprobe-installer/**
   - node_modules/onnxruntime-node/bin/**
   - node_modules/@fugood/**
 fileAssociations:

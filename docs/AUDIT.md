@@ -20,7 +20,7 @@ What was checked before the first release, what was found, and what is still ope
 - `npm audit --omit=dev`: 0 advisories in what ships to users.
 - The build tools carry 13 (12 moderate, 1 high), all below `electron-builder`. They run on a developer's computer while packaging. The high one, in `tar`, is fixed only in a new major version that `electron-builder` doesn't accept yet. The offered "fix" for the others downgrades `electron-builder`.
 - React 19 exists. The app stays on React 18; moving is a project of its own.
-- FFmpeg 6.1.1 and FFprobe are the versions their npm packages supply. They are not the newest.
+- FFmpeg and FFprobe are version 6.1.1, the one `ffmpeg-static` supplies. It is not the newest.
 
 ## Performance
 

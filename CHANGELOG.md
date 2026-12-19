@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0 – not released
+## 0.2.1
+
+- FFprobe is now version 6.1.1, from the same build as FFmpeg.
+- `FFMPEG-SOURCES.md` links the exact source code of FFmpeg and of every library in it. It also comes with the installer.
+
+## 0.2.0
 
 - A transition now plays across the cut: half over the end of the first clip, half over the start of the second. Both edges can be dragged. Transitions in existing projects move the same way.
 - An Update button appears when a new version is published; it downloads and installs it. Automatic checks can be turned off in Preferences.

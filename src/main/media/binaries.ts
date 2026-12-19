@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 /**
- * Locates the bundled FFmpeg / FFprobe binaries.
+ * Locates the bundled FFmpeg / FFprobe binaries. FFprobe is put beside FFmpeg by scripts/ffprobe.mjs.
  *
  * In a packaged app the npm packages live inside app.asar, but executables
  * cannot be spawned from an archive; electron-builder's `asarUnpack` copies
@@ -28,7 +29,7 @@ export function resolveBinaries(): Binaries {
   if (cached) return cached
   const override = { ffmpeg: process.env.FILMFLORA_FFMPEG, ffprobe: process.env.FILMFLORA_FFPROBE }
   const ffmpeg = override.ffmpeg || unpacked(String(req('ffmpeg-static')))
-  const ffprobe = override.ffprobe || unpacked((req('@ffprobe-installer/ffprobe') as { path: string }).path)
+  const ffprobe = override.ffprobe || unpacked(join(dirname(String(req('ffmpeg-static'))), process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe'))
   cached = { ffmpeg, ffprobe }
   return cached
 }

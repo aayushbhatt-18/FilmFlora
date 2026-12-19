@@ -6,14 +6,13 @@ FilmFlora's own code is under the MIT licence (see `LICENSE`). It uses the works
 
 FilmFlora starts these as separate programs. They are not linked into it.
 
-| Program | Build | Licence | Source code |
-| --- | --- | --- | --- |
-| FFmpeg 6.1.1 | Windows "essentials" build from gyan.dev, through `ffmpeg-static` | GPL-3.0 | https://github.com/FFmpeg/FFmpeg/commit/e38092ef93 |
-| FFprobe | Windows "essentials" build `2023-02-13-git-2296078397` from gyan.dev, through `@ffprobe-installer` | GPL-3.0 | https://github.com/FFmpeg/FFmpeg/commit/2296078397 |
+| Program | Build | Licence |
+| --- | --- | --- |
+| FFmpeg and FFprobe 6.1.1 | Windows "essentials" build from gyan.dev, through `ffmpeg-static` | GPL-3.0 |
 
-On macOS and Linux the same two packages supply builds by other people; `node_modules/ffmpeg-static` and `node_modules/@ffprobe-installer` name them. The builds contain further libraries, among them x264, x265 and LAME; FFmpeg's own README in the app's `ffmpeg-static` folder lists them.
+They contain further libraries, among them x264, x265 and LAME. `FFMPEG-SOURCES.md` lists every one with its version, its licence and a link to its source code: https://github.com/aayushbhatt-18/FilmFlora/blob/v0.2.1/FFMPEG-SOURCES.md. In the installed app that file is in the app's folder, and the text of the GPL is `ffmpeg.exe.LICENSE` in `resources/app.asar.unpacked/node_modules/ffmpeg-static`.
 
-Anyone who passes on an installer also passes on these programs, and then has to offer their complete source code as the GPL asks. The text of the GPL is in `ffmpeg.exe.LICENSE` in the same folder.
+Anyone who passes on an installer also passes on these programs, and then has to offer their complete source code as the GPL asks.
 
 H.264, H.265 and AAC are covered by patents in some countries. A software licence does not grant rights to those patents.
 
@@ -83,15 +82,6 @@ The logo, icons of effects, stickers, title styles, backgrounds, sound effects, 
 | Package | Version | Licence |
 | --- | --- | --- |
 | [@derhuerst/http-basic](https://www.npmjs.com/package/@derhuerst/http-basic) | 8.2.4 | MIT |
-| [@ffprobe-installer/darwin-arm64](https://www.npmjs.com/package/@ffprobe-installer/darwin-arm64) | 5.0.1 | LGPL-2.1 |
-| [@ffprobe-installer/darwin-x64](https://www.npmjs.com/package/@ffprobe-installer/darwin-x64) | 5.1.0 | GPL-3.0 |
-| [@ffprobe-installer/ffprobe](https://www.npmjs.com/package/@ffprobe-installer/ffprobe) | 2.1.2 | LGPL-2.1 |
-| [@ffprobe-installer/linux-arm](https://www.npmjs.com/package/@ffprobe-installer/linux-arm) | 5.2.0 | GPL-3.0 |
-| [@ffprobe-installer/linux-arm64](https://www.npmjs.com/package/@ffprobe-installer/linux-arm64) | 5.2.0 | GPL-3.0 |
-| [@ffprobe-installer/linux-ia32](https://www.npmjs.com/package/@ffprobe-installer/linux-ia32) | 5.2.0 | GPL-3.0 |
-| [@ffprobe-installer/linux-x64](https://www.npmjs.com/package/@ffprobe-installer/linux-x64) | 5.2.0 | GPL-3.0 |
-| [@ffprobe-installer/win32-ia32](https://www.npmjs.com/package/@ffprobe-installer/win32-ia32) | 5.1.0 | GPL-3.0 |
-| [@ffprobe-installer/win32-x64](https://www.npmjs.com/package/@ffprobe-installer/win32-x64) | 5.1.0 | GPL-3.0 |
 | [@floating-ui/core](https://www.npmjs.com/package/@floating-ui/core) | 1.8.1 | MIT |
 | [@floating-ui/dom](https://www.npmjs.com/package/@floating-ui/dom) | 1.8.1 | MIT |
 | [@floating-ui/react-dom](https://www.npmjs.com/package/@floating-ui/react-dom) | 2.1.10 | MIT |

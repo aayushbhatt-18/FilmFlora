@@ -126,7 +126,8 @@ Installed apps look at the [releases](https://github.com/aayushbhatt-18/FilmFlor
 
 1. Raise `version` in `package.json` and describe the changes in `CHANGELOG.md`.
 2. Run `npm run dist:win`.
-3. Make a GitHub release with the tag `v<version>` and attach three files from `release/<version>/`: the `.exe`, its `.blockmap` and `latest.yml`. Without `latest.yml` the app finds nothing.
+3. Make a GitHub release with the tag `v<version>` and attach three files from `release/<version>/`: the `.exe`, its `.blockmap` and `latest.yml`. Without `latest.yml` the app finds nothing. Attached files are release assets, so GitHub counts the downloads of each.
+4. Link `FFMPEG-SOURCES.md` in the release's description. Run `npm run sources` first to see that its links still work.
 
 Updates can only be found while the repository is public. To publish somewhere else, change `publish` in `electron-builder.yml` before building. On macOS the app has to be signed to update itself; attach the `.zip` files and `latest-mac.yml` too. On Linux, attach the AppImage and `latest-linux.yml`.
 
@@ -189,7 +190,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT
 
 FilmFlora's code is under the [MIT licence](LICENSE).
 
-Installers also contain FFmpeg builds under the GNU General Public License, version 3. Whoever distributes an installer has to offer the source code of those builds too. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the details and every other licence.
+Installers also contain FFmpeg builds under the GNU General Public License, version 3. Whoever distributes an installer has to offer the source code of those builds too: [FFMPEG-SOURCES.md](FFMPEG-SOURCES.md) links all of it. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has every other licence.
 
 ## Acknowledgements
 

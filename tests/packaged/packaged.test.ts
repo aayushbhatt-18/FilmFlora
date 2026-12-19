@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { copyFile, mkdir, readdir, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { listPackage } from '@electron/asar'
 import { chromium, type Browser, type Page } from 'playwright'
@@ -57,6 +58,14 @@ describe.skipIf(!existsSync(EXE))('packaged app', () => {
   it('contains the built app and its libraries, not the project folder', () => {
     const inside = listPackage(join(dirname(EXE), 'resources/app.asar'), { isPack: false }).map((f) => f.split(/[\\/]/)[1])
     expect([...new Set(inside)].sort()).toEqual(['node_modules', 'out', 'package.json'])
+  })
+
+  it('ships the FFmpeg and FFprobe whose source code it links', async () => {
+    const sources = await readFile(join(dirname(EXE), 'FFMPEG-SOURCES.md'), 'utf8')
+    for (const name of ['ffmpeg.exe', 'ffprobe.exe']) {
+      const sum = createHash('sha256').update(await readFile(join(dirname(EXE), 'resources/app.asar.unpacked/node_modules/ffmpeg-static', name))).digest('hex')
+      expect(sources).toContain(`| \`${name}\` | \`${sum}\` |`)
+    }
   })
 
   it('imports, previews on the GPU and exports', async () => {
