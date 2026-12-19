@@ -1,0 +1,19 @@
+node_modules/
+out/
+release/
+dist/
+*.log
+.DS_Store
+.vite/
+*.tsbuildinfo
+
+# signing certificates and secrets
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.jks
+*.mobileprovision
+.env
+.env.*

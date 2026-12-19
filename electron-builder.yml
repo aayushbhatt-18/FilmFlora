@@ -1,0 +1,76 @@
+appId: app.filmflora.editor
+productName: FilmFlora
+executableName: FilmFlora
+copyright: Copyright © 2026 FilmFlora contributors
+directories:
+  buildResources: resources
+  output: release/${version}
+afterPack: scripts/signing-note.cjs
+files:
+  - out/**/*
+  - package.json
+  # Only the plain CPU build of whisper.cpp is used; the others are very large.
+  - '!node_modules/@fugood/node-whisper-*-cuda{,/**}'
+  - '!node_modules/@fugood/node-whisper-*-vulkan{,/**}'
+  - '!node_modules/@fugood/node-whisper-wasm{,/**}'
+extraFiles:
+  - from: LICENSE
+    to: LICENSE.txt
+  - THIRD-PARTY-NOTICES.md
+asarUnpack:
+  # Programs and native libraries can't be started from inside app.asar;
+  # src/main/media/binaries.ts points FFmpeg's path at app.asar.unpacked.
+  - node_modules/ffmpeg-static/**
+  - node_modules/@ffprobe-installer/**
+  - node_modules/onnxruntime-node/bin/**
+  - node_modules/@fugood/**
+fileAssociations:
+  - ext: ffproj
+    name: FilmFlora Project
+    description: FilmFlora Project
+    role: Editor
+electronFuses:
+  # The AI worker is Electron's own binary running as plain Node.js (src/main/ai/host.ts).
+  runAsNode: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+# Signing uses electron-builder's environment variables (WIN_CSC_LINK, CSC_LINK,
+# APPLE_ID…, see README). Without them the installers are built unsigned.
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}{,/**}'
+    - '!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64{,/**}'
+  artifactName: FilmFlora-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false
+mac:
+  category: public.app-category.video
+  hardenedRuntime: true
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: FilmFlora uses the microphone to record voiceovers.
+    NSCameraUsageDescription: FilmFlora uses the camera to record video into your project.
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}{,/**}'
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  artifactName: FilmFlora-${version}-${arch}.${ext}
+linux:
+  category: AudioVideo
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/{win32,darwin}{,/**}'
+    - '!node_modules/onnxruntime-node/bin/napi-v6/linux/arm64{,/**}'
+  target:
+    - AppImage
+  artifactName: FilmFlora-${version}.${ext}

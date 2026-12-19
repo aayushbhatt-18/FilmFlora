@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.1.0 – not released
+
+First complete version.
+
+### Changed before release
+
+- Effects show on clips on the timeline, where they can be selected, edited, replaced and removed.
+- Transitions show on the timeline with their length. They can be selected, lengthened, replaced and deleted without touching the clips.
+- The place where something will land is highlighted while dragging it.
+- Dragging a clip no longer overwrites others; hold Shift to overwrite.
+- The selection rectangle can start anywhere below the tracks, scrolls, and selects live.
+- Changing a clip's speed keeps later clips and their sound together.
+- A transition can't become longer than half its clip after a split or a speed change.
+- Library tabs that don't fit can be reached with arrows.
+
+### Features
+
+- Import of video, audio and pictures, with thumbnails, waveforms and proxies.
+- Timeline editing: drag, trim, ripple, roll, slip, snapping, compound clips, speed ramps, undo history.
+- WebGL2 preview that follows the sound.
+- Keyframes, crop, masks, chroma key, motion tracking, stabilization, split screen.
+- 40 transitions, 47 effects, filters, LUTs and colour tools.
+- Titles, stickers, subtitles.
+- Audio mixer, equalizer, ducking, noise removal, beat detection, voiceover, screen and webcam recording.
+- AI tools that run on your own computer.
+- Export to video, GIF, sound and picture files, with hardware encoders and a queue.
+- Project files, templates, autosave, crash recovery, finding moved media.
+- Preferences: seven languages, three themes, editable keyboard shortcuts.
+- Installer for Windows. DMG and AppImage are configured but untested.

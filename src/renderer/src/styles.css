@@ -1,0 +1,205 @@
+@import 'tailwindcss';
+
+/* Shipped with the app, so it looks and draws titles alike on every computer. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-display: block;
+  src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-display: block;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: block;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: block;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@theme {
+  --color-app: #1e1f22;
+  --color-panel: #2a2b2f;
+  --color-panel-2: #242529;
+  --color-menu: #2d2e33;
+  --color-raised: #33343a;
+  --color-hover: #3a3b42;
+  --color-line: #3a3b41;
+  --color-line-soft: #303136;
+  --color-fg: #e6e7ea;
+  --color-fg-muted: #a0a2a9;
+  --color-fg-dim: #6c6e76;
+  --color-accent: #00d1c1;
+  --color-accent-hover: #2ee6d7;
+  --color-accent-ink: #062a27;
+  --color-danger: #ff5a5f;
+  --color-warn: #f5b83d;
+  --color-playhead: #ff4d4f;
+  --color-clip-video: #2c5d7c;
+  --color-clip-image: #2f6a6a;
+  --color-clip-audio: #2a6b4f;
+  --color-clip-title: #6a4aa8;
+  --color-clip-sticker: #a0582c;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+}
+
+/* Themes (Preferences > General) */
+html[data-theme='darker'] {
+  --color-app: #0f0f11;
+  --color-panel: #18181b;
+  --color-panel-2: #131316;
+  --color-menu: #1d1d21;
+  --color-raised: #252529;
+  --color-hover: #2d2d32;
+  --color-line: #2a2a2f;
+  --color-line-soft: #212125;
+}
+html[data-theme='contrast'] {
+  --color-app: #000000;
+  --color-panel: #101012;
+  --color-panel-2: #000000;
+  --color-menu: #101012;
+  --color-raised: #2a2a2e;
+  --color-hover: #3d3d44;
+  --color-line: #8a8c94;
+  --color-line-soft: #55565e;
+  --color-fg: #ffffff;
+  --color-fg-muted: #dcdde1;
+  --color-fg-dim: #b4b6bd;
+  --color-accent: #2ff5e4;
+  --color-accent-hover: #7dfff3;
+}
+html[data-theme='contrast'] :focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-app);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* Frameless window: the top bar drags the window, its controls do not. */
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #45464d;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5a5b63;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Resizable panel separators */
+.splitter {
+  position: relative;
+  background: var(--color-app);
+  flex: 0 0 4px;
+  transition: background 120ms;
+}
+.splitter[data-separator='hover'],
+.splitter[data-separator='active'],
+.splitter:hover {
+  background: var(--color-accent);
+}
+
+/* Number inputs without spinners */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Checkerboard for transparency */
+.checker {
+  background-color: #2b2b2b;
+  background-image:
+    linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+/* ---------- Library card hover previews ---------- */
+@keyframes ff-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.08);
+  }
+}
+@keyframes ff-toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ff-card:hover .ff-bob {
+  animation: ff-bob 0.9s ease-in-out infinite;
+}
+
+.ff-toast {
+  animation: ff-toast-in 160ms ease-out;
+}
