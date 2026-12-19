@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 – not released
+## 0.2.0 – not released
+
+- A transition now plays across the cut: half over the end of the first clip, half over the start of the second. Both edges can be dragged. Transitions in existing projects move the same way.
+- An Update button appears when a new version is published; it downloads and installs it. Automatic checks can be turned off in Preferences.
+- Messages at the bottom of the window no longer block the timeline under them.
+- Installers no longer contain the project's source folder.
+- Uninstalling also removes the saved copy of the installer when FilmFlora was installed for all users.
+
+## 0.1.0
 
 First complete version.
 

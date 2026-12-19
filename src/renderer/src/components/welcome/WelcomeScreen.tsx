@@ -12,6 +12,7 @@ import { projectTemplate } from '@renderer/lib/templates'
 import { Logo } from '@renderer/components/ui/Logo'
 import { Button, IconButton } from '@renderer/components/ui/primitives'
 import { cn, isMac } from '@renderer/lib/cn'
+import { UpdateButton } from '@renderer/components/topbar/UpdateButton'
 import { LibraryThumb } from '@renderer/components/library/Thumbs'
 
 const ASPECTS: { id: Exclude<AspectRatioId, 'custom'>; label: string }[] = [
@@ -65,7 +66,8 @@ export function WelcomeScreen() {
       <div className="drag-region flex h-10 shrink-0 items-center gap-2 border-b border-line" style={{ paddingLeft: mac ? 80 : 12, paddingRight: mac ? 12 : 146 }}>
         <Logo size={20} />
         <span className="text-[13px] font-semibold">FilmFlora</span>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <UpdateButton />
           <IconButton label="Preferences" onClick={() => openDialog('preferences')}>
             <Settings size={16} />
           </IconButton>

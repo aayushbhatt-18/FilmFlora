@@ -1,6 +1,7 @@
 import { DropdownMenu } from 'radix-ui'
 import { useShallow } from 'zustand/react/shallow'
 import { Check, ChevronRight } from 'lucide-react'
+import { checkNow } from '@renderer/features/updates'
 import { toggleMixer } from '@renderer/components/audio/Mixer'
 import { createCompound } from '@renderer/features/compound'
 import { openRecorder } from '@renderer/features/recorder'
@@ -173,6 +174,7 @@ export function AppMenu() {
       [
         { type: 'item', label: 'Keyboard Shortcuts', shortcut: shortcutLabel('shortcuts'), onSelect: () => s.openDialog('shortcuts') },
         { type: 'item', label: 'Open Logs Folder', onSelect: () => void window.filmflora.app.showLogs() },
+        { type: 'item', label: 'Check for Updates…', onSelect: () => void checkNow() },
         { type: 'item', label: 'About FilmFlora', onSelect: () => s.openDialog('about') }
       ]
     ]

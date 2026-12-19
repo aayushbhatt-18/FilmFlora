@@ -61,8 +61,9 @@ export class ExportFrames implements FrameProvider {
     }
     for (const clip of visibleClipsAt(seq, t)) {
       add(clip)
-      const from = transitionAt(seq, clip, t)?.from
-      if (from) add(from)
+      const tr = transitionAt(seq, clip, t)
+      if (tr?.beforeCut) add(tr.to)
+      else if (tr?.from) add(tr.from)
     }
     return out
   }

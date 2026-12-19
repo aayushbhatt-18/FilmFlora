@@ -105,7 +105,7 @@ describe('export', () => {
     const p = await probeStreams(file)
     expect([p.width, p.height, p.codecs]).toEqual([1920, 1080, ['h264', 'aac']])
     expect(p.duration).toBeCloseTo(8, 1)
-    for (const n of [0, 30, 75, 119, 121, 130, 170, 239]) {
+    for (const n of [0, 30, 75, 108, 119, 121, 130, 170, 239]) {
       await seek(n / 30)
       await settle(400)
       const d = difference(await decodeFrame(file, n, W, H), await sample())
@@ -114,7 +114,7 @@ describe('export', () => {
   })
   it('matches the preview at full size, colours included', async () => {
     const file = join(out, 'parity.mp4')
-    for (const n of [30, 121, 239]) {
+    for (const n of [30, 112, 121, 239]) {
       await seek(n / 30)
       await settle(400)
       const a = await decodeFrame(file, n, 1920, 1080)

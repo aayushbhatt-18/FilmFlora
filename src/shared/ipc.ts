@@ -99,6 +99,10 @@ export interface IpcContract {
   'app:startup': { args: []; result: StartupInfo }
   'app:close-answer': { args: [answer: CloseAnswer]; result: void }
   'app:set-theme': { args: [background: string]; result: void }
+  'update:state': { args: []; result: UpdateState }
+  'update:check': { args: []; result: UpdateState }
+  'update:download': { args: []; result: UpdateState }
+  'update:install': { args: []; result: void }
   'app:restart': { args: []; result: void }
   'app:log-error': { args: [where: string, text: string]; result: void }
   'app:show-logs': { args: []; result: void }
@@ -107,12 +111,24 @@ export interface IpcContract {
   'cache:choose': { args: [reset: boolean]; result: CacheInfo }
 }
 
+export interface UpdateState {
+  /** `unsupported`: not an installed app (development, or a Linux build that isn't an AppImage). */
+  status: 'idle' | 'unsupported' | 'checking' | 'current' | 'available' | 'downloading' | 'ready'
+  /** The new version. */
+  version?: string
+  /** Share downloaded, 0..1. */
+  progress?: number
+  /** Why the last step failed. */
+  error?: string
+}
+
 /** Events pushed from main to renderer. */
 export interface IpcEvents {
   'media:job': MediaJobUpdate
   'task:progress': TaskProgress
   /** A project was opened from the desktop (double-click, taskbar). */
   'app:open-project': string
+  'update:state': UpdateState
   /** The window is about to close; answer with `app:close-answer`. */
   'app:close-request': null
 }
@@ -140,6 +156,14 @@ export interface FilmFloraApi {
     /** Writes to the local error log. */
     logError(where: string, text: string): Promise<void>
     showLogs(): Promise<void>
+  }
+  update: {
+    state(): Promise<UpdateState>
+    check(): Promise<UpdateState>
+    download(): Promise<UpdateState>
+    /** Closes the app, after asking about unsaved work, and starts the new version. */
+    install(): Promise<void>
+    onState(listener: (state: UpdateState) => void): () => void
   }
   project: {
     /** Asks for a file when `path` is null. Returns the path, or null when canceled. */

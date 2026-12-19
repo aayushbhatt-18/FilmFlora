@@ -5,7 +5,7 @@ import { evaluateClip } from '@engine/keyframes'
 import { clipAtTime } from '@engine/timeline'
 import { sourceTimeAt } from '@engine/playback'
 import { sourceAt, speedAt } from '@engine/speed'
-import { transitionAt } from '@engine/effects/applied'
+import { entering, transitionAt } from '@engine/effects/applied'
 import { drawSticker } from '@renderer/lib/stickers'
 import { drawTitle, titleLayout } from '@renderer/lib/textEngine'
 import { getImage } from '@renderer/lib/media'
@@ -439,7 +439,12 @@ export function syncVideoPool(seq: Sequence, t: number, opts: FrameOptions): voi
 
 function collectActive(seq: Sequence, t: number, opts: FrameOptions, active: Set<string>, depth: number): void {
   const visible = visibleClipsAt(seq, t)
-  for (const c of visible) {
+  // Both clips of a transition play until it ends.
+  const shown = visible.flatMap((c) => {
+    const tr = transitionAt(seq, c, t)
+    return tr?.beforeCut ? [c, tr.to] : tr?.from ? [c, tr.from] : [c]
+  })
+  for (const c of shown) {
     active.add(c.id)
     active.add(nextFrameId(c.id))
     const asset = assetOf(c)
@@ -447,15 +452,15 @@ function collectActive(seq: Sequence, t: number, opts: FrameOptions, active: Set
       const inner = nestedFrame(c, asset.compound, t, opts)
       collectActive(inner.seq, inner.t, inner.opts, active, depth + 1)
     }
-    // Clips a transition is leaving keep playing until it ends.
-    const from = transitionAt(seq, c, t)?.from
-    if (from) active.add(from.id)
   }
   if (!opts.playing || (opts.rate ?? 1) <= 0) return
   const horizon = t + PREROLL_SECONDS * (opts.rate ?? 1)
   const hidden = new Set(seq.tracks.filter((tr) => tr.kind !== 'video' || tr.hidden).map((tr) => tr.id))
-  for (const clip of seq.clips) {
-    if (clip.kind !== 'video' || hidden.has(clip.trackId) || clip.start <= t || clip.start > horizon) continue
+  for (const c of seq.clips) {
+    if (c.kind !== 'video' || hidden.has(c.trackId) || c.start <= t) continue
+    // A clip with a transition comes in before its cut.
+    const clip = entering(seq, c)
+    if (clip.start <= t || clip.start > horizon) continue
     const asset = assetOf(clip)
     if (asset?.url) {
       prerollVideo(clip, asset, opts.useProxies)

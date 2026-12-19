@@ -5,9 +5,11 @@ import type { AspectRatioId } from '@shared/project'
 import { ASPECT_PRESETS } from '@shared/project'
 import { useExports } from '@renderer/features/exports'
 import { useProject } from '@renderer/features/project'
+import { useUpdate } from '@renderer/features/updates'
 import { useEditor } from '@renderer/store/editorStore'
 import { Logo } from '@renderer/components/ui/Logo'
 import { AppMenu } from './AppMenu'
+import { UpdateButton } from './UpdateButton'
 import { Button, IconButton, menuContentClass, menuItemClass, menuSeparatorClass } from '@renderer/components/ui/primitives'
 import { cn, isMac } from '@renderer/lib/cn'
 
@@ -117,6 +119,8 @@ function ProjectTitle() {
   const state = saving ? 'Saving…' : dirty ? 'Unsaved changes' : path ? 'Saved' : 'No changes'
   const hint = [path, autosavedAt && `Recovery copy saved at ${new Date(autosavedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`].filter(Boolean).join('\n')
   const [draft, setDraft] = useState(projectName)
+  // The Update button needs the room in a narrow window.
+  const tight = useUpdate((s) => ['available', 'downloading', 'ready'].includes(s.status))
   useEffect(() => setDraft(projectName), [projectName])
 
   return (
@@ -134,11 +138,11 @@ function ProjectTitle() {
             ;(e.target as HTMLInputElement).blur()
           }
         }}
-        className="no-drag pointer-events-auto max-w-[320px] rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center text-[13px] font-medium text-fg outline-none hover:border-line focus:border-accent focus:bg-panel-2"
+        className={cn('no-drag pointer-events-auto max-w-[320px] rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center text-[13px] font-medium text-fg outline-none hover:border-line focus:border-accent focus:bg-panel-2', tight && 'max-[1439px]:max-w-[140px]')}
       />
-      <span className="flex items-center gap-1 text-[11px] text-fg-dim" title={hint || undefined} role="status">
+      <span className="flex items-center gap-1 text-[11px] text-fg-dim" title={[tight && state, hint].filter(Boolean).join('\n') || undefined} role="status">
         <span className={cn('h-1.5 w-1.5 rounded-full', dirty ? 'bg-warn' : path ? 'bg-accent' : 'bg-fg-dim')} />
-        {state}
+        <span className={tight ? 'max-[1439px]:sr-only' : undefined}>{state}</span>
       </span>
     </div>
   )
@@ -178,6 +182,7 @@ export function TopBar() {
       <AppMenu />
       <ProjectTitle />
       <div className="ml-auto flex items-center gap-1">
+        <UpdateButton />
         <AspectSelector />
         <div className="mx-1 h-5 w-px bg-line" />
         <IconButton label="Preferences" onClick={() => openDialog('preferences')}>

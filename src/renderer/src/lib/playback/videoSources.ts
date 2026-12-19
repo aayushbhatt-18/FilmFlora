@@ -268,7 +268,9 @@ export function videoFrameFor(req: FrameRequest): VideoFrameSource | undefined {
   // At the end of the file (a transition running past the last frame) the last frame is held:
   // calling play() on an ended element would restart it from the beginning.
   const ended = !clip.reversed && sourceTimeAt(clip, local) >= (el.duration || asset.duration) - 1.5 / (entry.fps || 30)
-  const canPlay = !ended && req.playing && req.rate > 0 && !clip.reversed && clip.kind === 'video' && effective >= 0.0625 && effective <= 16
+  // A transition can bring a clip in before its file begins: the first frame is held until just before it is due.
+  const waiting = !clip.reversed && sourceTimeAt(clip, local) < -startLatency * effective
+  const canPlay = !ended && !waiting && req.playing && req.rate > 0 && !clip.reversed && clip.kind === 'video' && effective >= 0.0625 && effective <= 16
 
   // Start decoding a little before the clock so the first frames line up with the first sound.
   if (canPlay && entry.ready && req.untilStart <= startLatency) {

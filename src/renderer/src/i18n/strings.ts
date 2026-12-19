@@ -79,6 +79,9 @@ Preview Quality|Vorschauqualität|Calidad de vista previa|Qualité de l’aperç
 Full|Voll|Completa|Maximale|フル|Total|पूर्ण
 Reset Panel Layout|Fensteraufteilung zurücksetzen|Restablecer paneles|Réinitialiser les panneaux|パネル配置をリセット|Redefinir painéis|पैनल लेआउट रीसेट करें
 Keyboard Shortcuts|Tastenkürzel|Atajos de teclado|Raccourcis clavier|キーボードショートカット|Atalhos de teclado|कीबोर्ड शॉर्टकट
+Update|Aktualisieren|Actualizar|Mettre à jour|アップデート|Atualizar|अपडेट करें
+Updates|Updates|Actualizaciones|Mises à jour|アップデート|Atualizações|अपडेट
+Check for Updates…|Nach Updates suchen…|Buscar actualizaciones…|Rechercher des mises à jour…|アップデートを確認…|Procurar atualizações…|अपडेट खोजें…
 About FilmFlora|Über FilmFlora|Acerca de FilmFlora|À propos de FilmFlora|FilmFlora について|Sobre o FilmFlora|FilmFlora के बारे में
 Media|Medien|Medios|Médias|メディア|Mídia|मीडिया
 Stock Media|Stockmedien|Medios de archivo|Médias libres|ストック素材|Mídia de banco|स्टॉक मीडिया

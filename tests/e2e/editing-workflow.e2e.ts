@@ -159,14 +159,18 @@ describe('effects', () => {
 })
 
 describe('transitions', () => {
-  it('dropped near the end of a clip go on that cut and are drawn there for as long as they play', async () => {
+  it('dropped near the end of a clip go across that cut and are drawn there for as long as they play', async () => {
     await drag(await at(await card('Transitions', 'Cross Dissolve')), await at(clip('red.mp4'), 0.93), async () => {
-      expect(await page.locator('[data-transition-drop]').textContent()).toBe('Cross Dissolve')
+      const mark = page.locator('[data-transition-drop]')
+      expect(await mark.textContent()).toBe('Cross Dissolve')
+      const m = (await mark.boundingBox())!
+      expect(Math.abs(m.x + m.width / 2 - (await clip('blue.mp4').boundingBox())!.x)).toBeLessThan(2)
+      await screenshot(page, 'w2-transition-drop')
     })
     expect(await transition().count()).toBe(1)
     const t = (await transition().boundingBox())!
     const b = (await clip('blue.mp4').boundingBox())!
-    expect(Math.abs(t.x - b.x)).toBeLessThan(2)
+    expect(Math.abs(t.x + t.width / 2 - b.x)).toBeLessThan(2) // half on each clip
     expect(Math.abs(t.width - PX)).toBeLessThan(2) // 1 s
     expect(await transition().getAttribute('aria-pressed')).toBe('true')
     expect(await selected()).toEqual([])
@@ -181,18 +185,29 @@ describe('transitions', () => {
       const px = await page.evaluate(() => window.__filmfloraPreview!.sample(32, 18)!)
       return [px[(9 * 32 + 16) * 4], px[(9 * 32 + 16) * 4 + 2]]
     }
-    const [r0, b0] = await colour(cut - 0.1)
+    const [r0, b0] = await colour(cut - 0.6)
     expect(r0).toBeGreaterThan(b0 + 80)
-    const [r1, b1] = await colour(cut + 0.5)
+    // Blue is already coming in over the end of the red clip, and red still going out over the start of the blue one.
+    const [ra, ba] = await colour(cut - 0.3)
+    expect(ra).toBeGreaterThan(ba)
+    expect(ba).toBeGreaterThan(b0 + 8)
+    const [r1, b1] = await colour(cut)
     expect(Math.abs(r1 - b1)).toBeLessThan(70) // half red, half blue
-    const [r2, b2] = await colour(cut + 1.1)
+    const [rc, bc] = await colour(cut + 0.3)
+    expect(bc).toBeGreaterThan(rc)
+    const [r2, b2] = await colour(cut + 0.6)
+    expect(rc).toBeGreaterThan(r2 + 8)
     expect(b2).toBeGreaterThan(r2 + 80)
   })
 
   it('change length by dragging their edge and from the menu', async () => {
+    await key('Home') // so the edge doesn't snap to the playhead
     const b = (await transition().boundingBox())!
-    await drag({ x: b.x + b.width - 3, y: b.y + b.height / 2 }, { x: b.x + b.width - 3 + PX / 2, y: b.y + b.height / 2 })
-    near(Number(await transition().getAttribute('data-duration')), 1.5, 0.05)
+    await drag({ x: b.x + b.width - 3, y: b.y + b.height / 2 }, { x: b.x + b.width - 3 + PX / 4, y: b.y + b.height / 2 })
+    near(Number(await transition().getAttribute('data-duration')), 1.5, 0.05) // a quarter second more on both sides
+    await drag({ x: b.x - PX / 4 + 3, y: b.y + b.height / 2 }, { x: b.x + 3, y: b.y + b.height / 2 })
+    near(Number(await transition().getAttribute('data-duration')), 1, 0.05)
+    await key('Control+z')
     await transition().click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Change Duration' }).hover()
     await page.getByRole('menuitem', { name: '0.5 s', exact: true }).click()
@@ -416,7 +431,7 @@ describe('after saving', () => {
     await page.evaluate(() => window.__filmfloraPreview!.store.getState().closeDialog())
     // Push Left: in the middle, the new picture fills the right half.
     const cut = await start('blue.mp4')
-    const frame = await decodeFrame(file, Math.round((cut + 0.4) * 30), 32, 18)
+    const frame = await decodeFrame(file, Math.round(cut * 30), 32, 18)
     const px = (x: number) => [frame[(9 * 32 + x) * 4], frame[(9 * 32 + x) * 4 + 2]]
     const [lr, lb] = px(3)
     const [rr, rb] = px(28)

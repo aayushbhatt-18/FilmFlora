@@ -151,6 +151,11 @@ export function drawFrame(ctx: CanvasRenderingContext2D, seq: Sequence, t: numbe
   // Bottom of the stack first.
   for (const clip of visibleClipsAt(seq, t, opts.hideId).reverse()) {
     const tr = transitionAt(seq, clip, t)
+    if (tr?.beforeCut) {
+      drawClip(ctx, clip, seq, t, opts, k)
+      drawClip(ctx, animatedClip(tr.to, seq, t), seq, t, opts, k, tr.p)
+      continue
+    }
     if (tr?.from) drawClip(ctx, animatedClip(tr.from, seq, t), seq, t, opts, k)
     drawClip(ctx, clip, seq, t, opts, k, tr ? tr.p : 1)
   }

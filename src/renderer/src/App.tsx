@@ -13,6 +13,7 @@ import { useMediaEvents } from '@renderer/hooks/useMediaEvents'
 import { Confirm } from '@renderer/components/ui/Confirm'
 import { ErrorBoundary } from '@renderer/components/ui/ErrorBoundary'
 import { startProjects } from '@renderer/features/project'
+import { startUpdates } from '@renderer/features/updates'
 import { applyTheme, usePrefs } from '@renderer/lib/prefs'
 
 export function App() {
@@ -22,6 +23,7 @@ export function App() {
   const language = usePrefs((s) => s.language)
   const theme = usePrefs((s) => s.theme)
   useEffect(() => startProjects(), [])
+  useEffect(() => startUpdates(), [])
   useEffect(() => applyTheme(), [theme])
   useEffect(() => {
     document.documentElement.lang = language

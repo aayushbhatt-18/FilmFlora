@@ -113,6 +113,7 @@ export interface Clip {
   /** Colour hue that identifies the clip where no picture is shown. */
   hue: number
   effects: AppliedEffect[]
+  /** Transition from the clip before this one, centred on the cut (see transitionSpan). */
   transitionIn?: ClipTransition
   /** Inspector property values; absent keys fall back to the schema defaults. */
   props: Record<string, PropValue>

@@ -17,6 +17,8 @@ let win: BrowserWindow | null = null
 let quitting = false
 /** Start again once closed; dropped when the user decides to stay. */
 let restarting = false
+/** Starts installing an update once the window may close. False: it failed, and the app stays open. */
+let install: (() => boolean) | null = null
 let closeTimer: NodeJS.Timeout | null = null
 let startupProject: string | null = null
 
@@ -45,16 +47,25 @@ export function takeStartupProject(): string | null {
 // ------------------------------------------------------------ closing
 
 function finishClose(): void {
+  const run = install
+  install = null
+  // The installer waits for the app to end.
+  if (run && !run()) return
   if (restarting) app.relaunch()
   win?.destroy()
   if (quitting) app.quit()
+}
+
+function stay(): void {
+  quitting = restarting = false
+  install = null
 }
 
 export function closeAnswer(answer: CloseAnswer): void {
   if (closeTimer) clearTimeout(closeTimer)
   closeTimer = null
   if (answer === 'close') finishClose()
-  if (answer === 'stay') quitting = restarting = false
+  if (answer === 'stay') stay()
 }
 
 function requestClose(): void {
@@ -66,13 +77,19 @@ function requestClose(): void {
     if (!win) return
     const choice = dialog.showMessageBoxSync(win, { type: 'warning', message: 'FilmFlora is not responding', detail: 'Wait for it to finish what it is doing, or close it. Your work up to the last autosave can be restored at the next start.', buttons: ['Wait', 'Close Anyway'], defaultId: 0, cancelId: 0 })
     if (choice === 1) finishClose()
-    else quitting = restarting = false
+    else stay()
   }, CLOSE_TIMEOUT)
 }
 
 export function restart(): void {
   restarting = true
   quitting = true
+  win?.close()
+}
+
+/** Closes the window as usual, then installs. */
+export function closeForUpdate(run: () => boolean): void {
+  install = run
   win?.close()
 }
 

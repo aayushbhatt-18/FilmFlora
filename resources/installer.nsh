@@ -4,10 +4,14 @@
   ${if} $R0 == "FilmFlora Project"
     DeleteRegKey SHELL_CONTEXT "Software\Classes\.ffproj"
   ${endIf}
-!macroend
-
-; The installer keeps a copy of itself for small updates. FilmFlora has no updater, so free the space.
-!macro customInstall
-  Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
-  RMDir "$LOCALAPPDATA\filmflora-updater"
+  ; The updater's copy of the installer. An update also runs this, and still needs it.
+  ${ifNot} ${isUpdated}
+    ; It is kept for the user even when the app is installed for everyone.
+    SetShellVarContext current
+    Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
+    RMDir /r "$LOCALAPPDATA\filmflora-updater"
+    ${if} $installMode == "all"
+      SetShellVarContext all
+    ${endIf}
+  ${endIf}
 !macroend

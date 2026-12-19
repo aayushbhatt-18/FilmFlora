@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { modelBytes, MODELS } from '@shared/ai'
 import type { CacheInfo, FfmpegInfo, ProxyPolicy } from '@shared/media'
+import { checkNow } from '@renderer/features/updates'
 import { ask } from '@renderer/components/ui/Confirm'
 import { formatMB, ModelDownload } from '@renderer/components/ui/ModelGate'
 import { Button, FieldRow, SelectField, Slider, Switch, TabStrip } from '@renderer/components/ui/primitives'
@@ -49,7 +50,7 @@ function ModelList() {
 }
 
 function General() {
-  const { language, theme, autosaveMinutes } = usePrefs()
+  const { language, theme, autosaveMinutes, updateChecks } = usePrefs()
   return (
     <>
       <FieldRow label="Language">
@@ -65,6 +66,13 @@ function General() {
       <p className="px-3 pt-1 text-[11px] leading-relaxed text-fg-dim">
         Autosave keeps a separate recovery copy of unsaved work. Your project file only changes when you save it. FilmFlora sends nothing about you or your projects; errors are only written to a log on this computer.
       </p>
+      <FieldRow label="Updates">
+        <Switch checked={updateChecks} onChange={(on) => setPrefs({ updateChecks: on })} label="Look for new versions automatically" />
+        <span className="text-[12px] text-fg-muted">Look for new versions on GitHub automatically</span>
+        <Button className="ml-auto" onClick={() => void checkNow()}>
+          Check Now
+        </Button>
+      </FieldRow>
       <FieldRow label="Error Log">
         <Button onClick={() => void window.filmflora.app.showLogs()}>Show in Folder</Button>
       </FieldRow>

@@ -41,6 +41,6 @@ Not measured: integrated graphics, projects of two hours or 20 tracks, 30 minute
 - **Drag and drop:** tested with simulated drags in the real app, not with a physical mouse.
 - **Undo:** renaming a project is not an undo step.
 - **Size:** the interface ships as one file of 1.8 MB.
-- **Not built:** automatic updates, portable version, Windows on ARM, deb and rpm, guided tour, light theme.
+- **Not built:** portable version, Windows on ARM, deb and rpm, guided tour, light theme.
 - **Lint:** rules that need type information are missing, because their tool doesn't support TypeScript 7 yet.
 - **CI:** the GitHub Actions workflow has never run.

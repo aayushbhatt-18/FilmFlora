@@ -794,8 +794,8 @@ export class GLCompositor implements PreviewRenderer {
   /** Both pictures of a transition, mixed. */
   private renderTransition(tr: ActiveTransition, clip: Clip, seq: Sequence, t: number, opts: FrameOptions, w: number, h: number, plain: boolean): Target {
     const gl = this.gl
-    const from = this.renderWhole(tr.from && animatedClip(tr.from, seq, t), seq, t, opts, w, h, plain)
-    const to = this.renderWhole(clip, seq, t, opts, w, h, plain)
+    const from = this.renderWhole(tr.beforeCut ? clip : tr.from && animatedClip(tr.from, seq, t), seq, t, opts, w, h, plain)
+    const to = this.renderWhole(tr.beforeCut ? animatedClip(tr.to, seq, t) : clip, seq, t, opts, w, h, plain)
     const dissolve = TRANSITIONS.get('cross-dissolve')!
     const module = this.presets.get(tr.module) ? tr.module : dissolve
     const program = this.presets.get(module)
@@ -807,7 +807,7 @@ export class GLCompositor implements PreviewRenderer {
       gl.uniform2f(u.u_res, w, h)
       gl.uniform1f(u.u_time, tr.local)
       gl.uniform1f(u.u_p, tr.p)
-      setParams(gl, program, paramUniforms(clip, 'tr', module.id, module.params))
+      setParams(gl, program, paramUniforms(tr.to, 'tr', module.id, module.params))
     })
     this.recycle(from, to)
     return out

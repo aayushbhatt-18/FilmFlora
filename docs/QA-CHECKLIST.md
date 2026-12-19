@@ -13,6 +13,8 @@ Before a release, also run `npm run test:all` on a computer with a graphics card
 5. [ ] Doing so while FilmFlora is open uses the same window.
 6. [ ] Removing the app keeps your projects.
 
+- [ ] With an older version installed and a newer one published: Update appears, downloads, asks about unsaved work, and the new version opens.
+
 ## Import
 
 7. [ ] A phone video plays the right way up.
@@ -34,7 +36,7 @@ Before a release, also run `npm run test:all` on a computer with a graphics card
 20. [ ] Scroll and zoom a project with 100 or more clips: it stays smooth.
 
 - [ ] Drop an effect on a clip, change it, replace it, delete it. (auto)
-- [ ] Drop a transition on a cut, change its length, replace it, delete it. (auto)
+- [ ] Drop a transition on a cut, change its length from both edges, replace it, delete it. It covers the end of one clip and the start of the next. (auto)
 - [ ] Select clips with Ctrl+click and with a rectangle, and drag them together. (auto)
 - [ ] Do the drags above with a real mouse and with a touchpad.
 

@@ -31,6 +31,13 @@ const api: FilmFloraApi = {
     logError: (where, text) => invoke('app:log-error', where, text),
     showLogs: () => invoke('app:show-logs')
   },
+  update: {
+    state: () => invoke('update:state'),
+    check: () => invoke('update:check'),
+    download: () => invoke('update:download'),
+    install: () => invoke('update:install'),
+    onState: (listener) => on('update:state', listener)
+  },
   project: {
     save: (file, path, info) => invoke('project:save', file, path, info),
     open: (path) => invoke('project:open', path),

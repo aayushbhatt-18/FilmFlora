@@ -1,7 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readdir, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { listPackage } from '@electron/asar'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { MODELS } from '@shared/ai'
@@ -51,6 +52,11 @@ describe.skipIf(!existsSync(EXE))('packaged app', () => {
     expect(out).not.toContain('Debugger listening')
     expect(await page.evaluate(() => window.filmflora.getAppInfo())).toMatchObject({ version })
     expect(await page.evaluate(() => typeof (window as unknown as { require?: unknown }).require)).toBe('undefined')
+  })
+
+  it('contains the built app and its libraries, not the project folder', () => {
+    const inside = listPackage(join(dirname(EXE), 'resources/app.asar'), { isPack: false }).map((f) => f.split(/[\\/]/)[1])
+    expect([...new Set(inside)].sort()).toEqual(['node_modules', 'out', 'package.json'])
   })
 
   it('imports, previews on the GPU and exports', async () => {

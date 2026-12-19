@@ -11,11 +11,12 @@ import type { Clip, Track } from '@shared/project'
 import { clipEnd } from '@engine/timeline'
 import { snapToFrame, formatDuration } from '@engine/timecode'
 import { leftNeighbor, moveClips, rightNeighbor, rollEdit, slipClip, snapDelta, snapTargets, trimClip, withPartners, type EditContext } from '@engine/edit'
+import { durationForEdge, previousClip, transitionSpan } from '@engine/effects/applied'
 import { useEditor } from '@renderer/store/editorStore'
 import { EDGE_SCROLL_X, scrollSeconds } from './autoScroll'
 import { HEADER_W } from './constants'
 
-export type GestureKind = 'move' | 'trim-left' | 'trim-right' | 'roll-left' | 'roll-right' | 'slip' | 'transition'
+export type GestureKind = 'move' | 'trim-left' | 'trim-right' | 'roll-left' | 'roll-right' | 'slip' | 'transition' | 'transition-left'
 
 /** Pixels the pointer must travel before a press becomes a drag (so clicks still select). */
 const DRAG_THRESHOLD = 3
@@ -31,7 +32,8 @@ const CURSORS: Record<GestureKind, string> = {
   'roll-left': 'col-resize',
   'roll-right': 'col-resize',
   slip: 'col-resize',
-  transition: 'ew-resize'
+  transition: 'ew-resize',
+  'transition-left': 'ew-resize'
 }
 
 /** Floating readout next to the pointer (plain DOM: no React re-render per move). */
@@ -107,9 +109,11 @@ export function pressClip(e: React.PointerEvent, clip: Clip, kind: GestureKind, 
     } else if (gesture === 'trim-right' || gesture === 'roll-right') {
       ids = new Set([clip.id, ...(partner ? [partner.id] : [])])
       edges = [clipEnd(clip)]
-    } else if (gesture === 'transition') {
+    } else if (gesture === 'transition' || gesture === 'transition-left') {
       ids = new Set([clip.id])
-      edges = [clip.start + (clip.transitionIn?.duration ?? 0)]
+      partner = previousClip(s.sequence, clip)
+      const span = transitionSpan(clip, partner)
+      edges = [gesture === 'transition' ? span.end : span.start]
     }
     if (s.snapping && gesture !== 'slip') {
       const extra = [s.playhead, ...s.sequence.markers.map((m) => m.time), ...(s.inPoint !== null ? [s.inPoint] : []), ...(s.outPoint !== null ? [s.outPoint] : [])]
@@ -181,10 +185,11 @@ export function pressClip(e: React.PointerEvent, clip: Clip, kind: GestureKind, 
         snapAt = null
         break
       }
-      case 'transition': {
+      case 'transition':
+      case 'transition-left': {
         const base = clip.transitionIn
         if (!base) break
-        const dur = Math.min(clip.duration / 2, Math.max(2 / s.sequence.fps, base.duration + delta))
+        const dur = Math.min(clip.duration / 2, Math.max(2 / s.sequence.fps, durationForEdge(clip, partner, gesture === 'transition' ? 'right' : 'left', edges[0] + delta)))
         clips = ctx.clips.map((c) => (c.id === clip.id ? { ...c, transitionIn: { ...base, duration: dur } } : c))
         label = `${base.name} ${dur.toFixed(2)} s`
         break

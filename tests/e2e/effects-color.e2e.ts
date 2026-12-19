@@ -75,15 +75,15 @@ describe('Phase 6 effects and colour (Electron)', () => {
     await clipNamed('blue.mp4').click()
     await add('Transitions', 'Cross Dissolve')
     expect(await page.locator('[data-applied="cross-dissolve"]').count()).toBe(1)
-    await goTo(2.9)
+    await goTo(2.4)
     expect(at(await sample(), 0.6, 0.6)[0]).toBeGreaterThan(170)
-    await goTo(3.5)
+    await goTo(3) // the cut: half way
     const mid = at(await sample(), 0.6, 0.6)
     expect(mid[0]).toBeGreaterThan(90)
     expect(mid[0]).toBeLessThan(150)
     expect(mid[2]).toBeGreaterThan(90)
     await screenshot(page, 'p6-01-transition')
-    await goTo(4.5)
+    await goTo(3.6)
     expect(at(await sample(), 0.6, 0.6)[2]).toBeGreaterThan(170)
   })
 

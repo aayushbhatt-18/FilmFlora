@@ -23,12 +23,14 @@ export interface Prefs {
   autosaveMinutes: number
   stillSeconds: number
   transitionSeconds: number
+  /** Look for new versions of the app now and then. */
+  updateChecks: boolean
   /** Changed shortcuts: action id → key combinations (an empty list = none). */
   shortcuts: Record<string, string[]>
   customPresets: CustomPreset[]
 }
 
-const DEFAULTS: Prefs = { language: 'en', theme: 'dark', autosaveMinutes: 1, stillSeconds: 5, transitionSeconds: 1, shortcuts: {}, customPresets: [] }
+const DEFAULTS: Prefs = { language: 'en', theme: 'dark', autosaveMinutes: 1, stillSeconds: 5, transitionSeconds: 1, updateChecks: true, shortcuts: {}, customPresets: [] }
 const KEY = 'filmflora.prefs'
 
 function read(): Prefs {
@@ -41,6 +43,7 @@ function read(): Prefs {
       autosaveMinutes: num(v.autosaveMinutes, 0.01, 60, DEFAULTS.autosaveMinutes),
       stillSeconds: num(v.stillSeconds, 0.5, 60, DEFAULTS.stillSeconds),
       transitionSeconds: num(v.transitionSeconds, 0.1, 10, DEFAULTS.transitionSeconds),
+      updateChecks: v.updateChecks !== false,
       shortcuts: typeof v.shortcuts === 'object' && v.shortcuts !== null ? v.shortcuts : {},
       customPresets: Array.isArray(v.customPresets) ? v.customPresets : []
     }

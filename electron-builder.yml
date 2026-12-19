@@ -5,7 +5,14 @@ copyright: Copyright © 2026 FilmFlora contributors
 directories:
   buildResources: resources
   output: release/${version}
+# Where installed apps look for new versions (see README, Releasing a version).
+publish:
+  provider: github
+  owner: aayushbhatt-18
+  repo: FilmFlora
 afterPack: scripts/signing-note.cjs
+# The lists below for each system start with the same two lines: a list that only
+# leaves things out would pack the whole project folder.
 files:
   - out/**/*
   - package.json
@@ -43,6 +50,8 @@ win:
     - target: nsis
       arch: [x64]
   files:
+    - out/**/*
+    - package.json
     - '!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}{,/**}'
     - '!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64{,/**}'
   artifactName: FilmFlora-Setup-${version}.${ext}
@@ -61,14 +70,21 @@ mac:
     NSMicrophoneUsageDescription: FilmFlora uses the microphone to record voiceovers.
     NSCameraUsageDescription: FilmFlora uses the camera to record video into your project.
   files:
+    - out/**/*
+    - package.json
     - '!node_modules/onnxruntime-node/bin/napi-v6/{win32,linux}{,/**}'
   target:
     - target: dmg
+      arch: [x64, arm64]
+    # The updater needs this one; it only works in signed builds.
+    - target: zip
       arch: [x64, arm64]
   artifactName: FilmFlora-${version}-${arch}.${ext}
 linux:
   category: AudioVideo
   files:
+    - out/**/*
+    - package.json
     - '!node_modules/onnxruntime-node/bin/napi-v6/{win32,darwin}{,/**}'
     - '!node_modules/onnxruntime-node/bin/napi-v6/linux/arm64{,/**}'
   target:

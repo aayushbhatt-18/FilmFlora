@@ -6,9 +6,9 @@ A free, open-source video editor for your desktop. Built with Electron, React an
 
 ## Overview
 
-FilmFlora is a multi-track editor for short films, social clips and tutorials. You import footage, arrange it on a timeline, add titles, effects and sound, and export a file. Everything, including the AI tools, runs on your own computer. Nothing about you or your projects is sent anywhere.
+FilmFlora is a multi-track editor for short films, social clips and tutorials. You import footage, arrange it on a timeline, add titles, effects and sound, and export a file. Everything, including the AI tools, runs on your own computer. Nothing about you or your projects is sent anywhere. The app only goes online to look for a new version, which you can turn off, and to download a model or an update you ask for.
 
-> **Status: 0.1.0, early.** Developed and tested on Windows 11 only. The macOS and Linux builds are configured but have never been run. See [Development status](#development-status).
+> **Status: 0.2.0, early.** Developed and tested on Windows 11 only. The macOS and Linux builds are configured but have never been run. See [Development status](#development-status).
 
 ## Key features
 
@@ -23,6 +23,7 @@ FilmFlora is a multi-track editor for short films, social clips and tutorials. Y
 - **AI tools, all on this computer:** captions, background and object cutout, scene, silence and highlight detection, reframing, text to speech. Models are downloaded only when asked for.
 - **Export:** MP4, MOV, WebM, GIF, audio and picture formats, hardware encoders with software fallback, a queue.
 - **Projects:** `.ffproj` files, templates, recent projects, autosave with crash recovery, finding moved media.
+- **Updates:** an Update button appears when a new version is published, and installs it.
 - **Preferences:** seven languages, three dark themes, cache location, editable keyboard shortcuts.
 
 ## Screenshots
@@ -119,11 +120,21 @@ npm run dist:win     # makes an installer in release/<version>/
 
 `dist:mac` makes a DMG and `dist:linux` an AppImage. Build each on its own system.
 
+## Releasing a version
+
+Installed apps look at the [releases](https://github.com/aayushbhatt-18/FilmFlora/releases) of this repository. When the newest one has a higher version than theirs, they show the Update button.
+
+1. Raise `version` in `package.json` and describe the changes in `CHANGELOG.md`.
+2. Run `npm run dist:win`.
+3. Make a GitHub release with the tag `v<version>` and attach three files from `release/<version>/`: the `.exe`, its `.blockmap` and `latest.yml`. Without `latest.yml` the app finds nothing.
+
+Updates can only be found while the repository is public. To publish somewhere else, change `publish` in `electron-builder.yml` before building. On macOS the app has to be signed to update itself; attach the `.zip` files and `latest-mac.yml` too. On Linux, attach the AppImage and `latest-linux.yml`.
+
 ## Usage
 
 1. Choose an aspect ratio or a template on the welcome screen.
 2. Import files, or drop them on the media panel.
-3. Drag clips to the timeline. Drop transitions on cuts and effects on clips.
+3. Drag clips to the timeline. Drop transitions on cuts and effects on clips. A transition plays half over the end of one clip and half over the start of the next.
 4. Click a clip, a transition or an effect to change it in the Inspector. Right-click for more.
 5. Press Space to play and Ctrl+S to save.
 6. Choose Export.
@@ -155,14 +166,16 @@ Known limitations:
 - Intel, AMD and Apple hardware encoders are untested; NVIDIA works.
 - Stock media are drawn backgrounds, not filmed footage.
 - Translations cover the most visible texts and have not been checked by native speakers. Messages with names or numbers stay in English.
-- There is no automatic updater and no crash-report server.
+- Transitions use the footage around the cut. Where a file has none left, its first or last picture stands still.
+- The last step of an update, replacing the installed app, has only been tested with a stand-in installer. Updates on macOS and Linux are untested.
+- There is no crash-report server.
 
 ## Roadmap
 
 Ideas, without dates:
 
 - Test and fix the macOS and Linux builds
-- Signed installers and automatic updates
+- Signed installers
 - More transitions and effects
 - Keyframes for more kinds of properties
 - Reviewed translations

@@ -2,11 +2,12 @@ import { memo } from 'react'
 import { ContextMenu } from 'radix-ui'
 import { ArrowLeftRight } from 'lucide-react'
 import type { Clip, Track } from '@shared/project'
-import { previousClip } from '@engine/effects/applied'
+import { previousClip, transitionSpan } from '@engine/effects/applied'
 import { selectActiveItem, useEditor } from '@renderer/store/editorStore'
 import { menuContentClass, menuItemClass, menuSeparatorClass, Shortcut } from '@renderer/components/ui/primitives'
 import { LIBRARY_ITEMS } from '@renderer/lib/library'
 import { cn } from '@renderer/lib/cn'
+import { prefs } from '@renderer/lib/prefs'
 import { focusTransitionDuration } from '@renderer/components/inspector/EffectsSection'
 import { pressClip } from './clipGesture'
 import { useDropTarget } from './dropTarget'
@@ -23,16 +24,20 @@ interface Props {
 }
 
 /**
- * The transition into `clip`, drawn on the timeline from the cut for exactly as
- * long as it plays. It is selected, changed and deleted by itself.
+ * The transition into `clip`, drawn on the timeline across the cut, exactly
+ * where it plays. It is selected, changed and deleted by itself.
  */
 export const TransitionView = memo(function TransitionView({ clip, track, pxPerSec }: Props) {
   const selected = useEditor((s) => s.selectedItem?.kind === 'transition' && s.selectedItem.clipId === clip.id && selectActiveItem(s) !== null)
-  const atCut = useEditor((s) => !!previousClip(s.sequence, clip))
+  const prev = useEditor((s) => previousClip(s.sequence, clip))
+  const atCut = !!prev
   const drop = useDropTarget((s) => (s.target?.kind === 'transition' && s.target.clipId === clip.id ? s.target : null))
   const a = useEditor.getState()
   const tr = clip.transitionIn!
+  const span = transitionSpan(clip, prev)
   const width = Math.max(MIN_WIDTH, tr.duration * pxPerSec)
+  // Widened ones stay centred on the cut, if they cover it.
+  const left = span.start * pxPerSec - (span.lead > 0 ? (width - tr.duration * pxPerSec) / 2 : 0)
   const length = `${Number(tr.duration.toFixed(2))} s`
   const select = () => a.selectItem({ kind: 'transition', clipId: clip.id })
 
@@ -44,13 +49,13 @@ export const TransitionView = memo(function TransitionView({ clip, track, pxPerS
       data-duration={tr.duration.toFixed(4)}
       aria-label={`${tr.name} transition, ${length}`}
       aria-pressed={selected}
-      title={`${tr.name}, ${length}${atCut ? '' : ' (no clip right before it)'}: click to select, drag the right edge to change the length`}
+      title={`${tr.name}, ${length}${atCut ? '' : ' (no clip right before it)'}: click to select, drag an edge to change the length`}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.button !== 2) return
         e.stopPropagation()
         select()
-        const resize = e.button === 0 && !track.locked && (e.target as HTMLElement).closest('[data-zone="transition"]')
-        if (resize) pressClip(e, clip, 'transition', () => undefined)
+        const resize = e.button === 0 && !track.locked && (e.target as HTMLElement).closest<HTMLElement>('[data-zone^="transition"]')
+        if (resize) pressClip(e, clip, resize.dataset.zone as 'transition' | 'transition-left', () => undefined)
       }}
       onDoubleClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
@@ -62,11 +67,12 @@ export const TransitionView = memo(function TransitionView({ clip, track, pxPerS
         drop && 'ring-2 ring-[#ffd166]',
         (track.hidden || track.locked) && 'opacity-50'
       )}
-      style={{ left: clip.start * pxPerSec, width }}
+      style={{ left, width }}
     >
       <ArrowLeftRight size={11} className="shrink-0 drop-shadow-[0_1px_1px_#000]" />
       {width > 74 && <span className="truncate [text-shadow:0_1px_2px_#000]">{drop?.label ?? tr.name}</span>}
       {width > 44 && <span className="shrink-0 tabular-nums [text-shadow:0_1px_2px_#000]">{length}</span>}
+      {!track.locked && span.lead > 0 && <span data-zone="transition-left" className="absolute bottom-0 left-0 top-0 w-1.5 cursor-ew-resize hover:bg-white/70" />}
       {!track.locked && <span data-zone="transition" className="absolute bottom-0 right-0 top-0 w-1.5 cursor-ew-resize hover:bg-white/70" />}
     </div>
   )
@@ -144,14 +150,19 @@ export function TransitionDropMark({ clips, pxPerSec }: { clips: Clip[]; pxPerSe
   const target = useDropTarget((s) => (s.target?.kind === 'transition' ? s.target : null))
   const clip = target && clips.find((c) => c.id === target.clipId)
   if (!clip || clip.transitionIn) return null
+  // As long as it will be, over the parts of both clips it will cover.
+  const duration = Math.min(prefs().transitionSeconds, clip.duration / 2)
+  const span = transitionSpan(clip, previousClip(useEditor.getState().sequence, clip), duration)
   return (
     <div
       data-transition-drop
-      className="pointer-events-none absolute bottom-[3px] top-[3px] z-[5] flex items-center gap-1 whitespace-nowrap rounded-[4px] border-2 border-[#ffd166] bg-black/70 px-1 text-[10px] font-medium text-[#ffd166]"
-      style={{ left: clip.start * pxPerSec - 11 }}
+      className="pointer-events-none absolute bottom-[3px] top-[3px] z-[5] flex items-center justify-center whitespace-nowrap rounded-[4px] border-2 border-[#ffd166] bg-[#ffd166]/30 text-[10px] font-medium text-[#ffd166]"
+      style={{ left: span.start * pxPerSec, width: Math.max(MIN_WIDTH, duration * pxPerSec) }}
     >
-      <ArrowLeftRight size={12} />
-      {target.label}
+      <span className="flex items-center gap-1 rounded bg-black/80 px-1">
+        <ArrowLeftRight size={12} className="shrink-0" />
+        {target.label}
+      </span>
     </div>
   )
 }

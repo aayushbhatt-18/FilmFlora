@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { IpcArgs, IpcChannel, IpcResult } from '@shared/ipc'
 import { logError, showLogs } from './log'
 import { autosave, clearAutosave, forgetProject, locateMedia, openProject, recentProjects, recover, recoveryInfo, saveProject } from './projects'
+import { checkForUpdate, downloadUpdate, installUpdate, updateState } from './updates'
 import { closeAnswer, restart, setWindowColor, takeStartupProject } from './window'
 import { analyzeMedia, audioVariant, cacheInfo, cancelAnalysis, chooseCacheDir, clearCache, restoreMedia, compoundAudio, createProxy, deleteProxy, ffmpegInfo, importMedia, pickMedia, removeMedia, revealMedia } from './media'
 import { cancelAiTask, downloadModel, listModels, maskAt, matte, removeModel, speak, subjects, transcribeMix, voices } from './ai'
@@ -152,6 +153,10 @@ export function registerIpcHandlers(): void {
   handle('app:startup', async () => ({ recovery: await recoveryInfo(), open: takeStartupProject() }))
   handle('app:close-answer', (_event, answer) => closeAnswer(answer))
   handle('app:set-theme', (event, background) => setWindowColor(BrowserWindow.fromWebContents(event.sender), background))
+  handle('update:state', () => updateState())
+  handle('update:check', () => checkForUpdate())
+  handle('update:download', () => downloadUpdate())
+  handle('update:install', () => installUpdate())
   handle('app:restart', () => restart())
   handle('app:log-error', (_event, where, text) => logError(String(where).slice(0, 100), text))
   handle('app:show-logs', () => showLogs())

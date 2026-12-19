@@ -155,7 +155,8 @@ describe('playback', () => {
     await page.evaluate(() => window.__filmfloraPreview!.store.getState().pause())
   })
 
-  it('starts and stops twenty times in a row, and clicking the ruler shows that frame', async () => {
+  it('starts and stops twenty times in a row', async ({ skip }) => {
+    skip((await graphics(page)) === 'none', NO_CARD)
     for (let i = 0; i < 20; i++) {
       // On a slow computer twenty rounds last longer than the timeline, and playback would stop by itself.
       if (i % 2 === 0) await page.evaluate(() => window.__filmfloraPreview!.store.getState().seek(0))
@@ -163,6 +164,9 @@ describe('playback', () => {
       await settle(30)
       expect(await state('s.playing')).toBe(i % 2 === 0)
     }
+  })
+
+  it('clicking the ruler shows that frame', async () => {
     const lane = (await page.locator('[data-lane]').first().boundingBox())!
     const px = await state<number>('s.pxPerSec')
     const ruler = (await page.locator('[data-timeline-fixed]').first().boundingBox())!
@@ -172,6 +176,17 @@ describe('playback', () => {
     const red = await page.evaluate(() => window.__filmfloraPreview!.sample(16, 9)!.slice((4 * 16 + 8) * 4, (4 * 16 + 8) * 4 + 3))
     expect(red[0]).toBeGreaterThan(red[1] + 60)
   })
+})
+
+it('messages let the mouse through to the timeline, and can be dismissed', async () => {
+  await page.evaluate(() => window.__filmfloraPreview!.store.getState().pushToast('A message over the timeline', 'info'))
+  const text = page.getByText('A message over the timeline')
+  await text.waitFor()
+  const b = (await text.boundingBox())!
+  const under = await page.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('.ff-toast'), [b.x + b.width / 2, b.y + b.height / 2])
+  expect(under).toBe(true)
+  await page.locator('.ff-toast', { has: text }).getByRole('button', { name: 'Dismiss' }).click()
+  await until(async () => (await text.count()) === 0)
 })
 
 describe('sound', () => {

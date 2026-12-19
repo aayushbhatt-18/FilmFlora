@@ -398,7 +398,7 @@ describe('preferences', () => {
     await page.keyboard.press('Control+b')
     expect(await state('s.sequence.markers.length')).toBe(n + 1)
     await page.getByRole('button', { name: 'Add marker' }).hover()
-    await page.getByRole('tooltip').getByText('Ctrl+B').first().waitFor()
+    await page.getByRole('tooltip').getByText(process.platform === 'darwin' ? '⌘B' : 'Ctrl+B').first().waitFor()
     await run('s.openDialog("shortcuts")')
     await page.getByRole('button', { name: 'Reset All' }).click()
     expect(await row.textContent()).toContain('M')
